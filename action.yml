@@ -1,0 +1,128 @@
+name: codegrowth
+description: Keep a code-growth block in your README up to date, and comment on pull requests that add a lot of code.
+author: nolawi
+branding:
+  icon: trending-up
+  color: blue
+
+inputs:
+  mode:
+    description: "readme: refresh the README block (commit it with commit: true). pr: comment on the pull request with its line growth. check: report growth alerts."
+    required: false
+    default: readme
+  file:
+    description: Markdown file for the block (readme mode). Defaults to the config value, usually README.md.
+    required: false
+    default: ""
+  commit:
+    description: In readme mode, commit and push the refreshed block when it changed.
+    required: false
+    default: "false"
+  commit-message:
+    description: Commit message for readme mode.
+    required: false
+    default: "docs: refresh codegrowth block"
+  threshold:
+    description: "pr mode: comment only when the PR grows the code by at least this many lines (0 = always comment). An existing comment is always kept up to date."
+    required: false
+    default: "300"
+  fail-on-threshold:
+    description: "pr mode: fail the job when the PR is over the threshold. check mode: fail when any alert fires."
+    required: false
+    default: "false"
+  github-token:
+    description: Token used to post the PR comment.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  changed:
+    description: "readme mode: true when the block or sparklines changed."
+    value: ${{ steps.readme.outputs.changed }}
+  lines:
+    description: "pr mode: net lines the PR adds."
+    value: ${{ steps.pr.outputs.lines }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check history depth
+      shell: bash
+      run: |
+        if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+          echo "::warning title=codegrowth::This checkout is shallow, so history is cut off. Use actions/checkout with fetch-depth: 0."
+        fi
+
+    - name: Refresh README block
+      id: readme
+      if: inputs.mode == 'readme'
+      shell: bash
+      env:
+        CG: ${{ github.action_path }}/cli/codegrowth.js
+        FILE: ${{ inputs.file }}
+        COMMIT: ${{ inputs.commit }}
+        MESSAGE: ${{ inputs.commit-message }}
+      run: |
+        args=()
+        if [ -n "$FILE" ]; then args+=(--file "$FILE"); fi
+        node "$CG" readme "${args[@]}"
+        if [ -n "$(git status --porcelain)" ]; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ "$COMMIT" = "true" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "$MESSAGE"
+            git push
+          fi
+        else
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Comment on pull request
+      id: pr
+      if: inputs.mode == 'pr'
+      shell: bash
+      env:
+        CG: ${{ github.action_path }}/cli/codegrowth.js
+        GH_TOKEN: ${{ inputs.github-token }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+        THRESHOLD: ${{ inputs.threshold }}
+        FAIL: ${{ inputs.fail-on-threshold }}
+      run: |
+        if [ -z "$PR" ]; then echo "::error title=codegrowth::mode: pr needs a pull_request event"; exit 1; fi
+        git fetch --no-tags --quiet origin "$BASE_SHA" "$HEAD_SHA" 2>/dev/null || true
+        base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+        node "$CG" diff "$base" "$HEAD_SHA" --json --threshold "$THRESHOLD" > "$RUNNER_TEMP/codegrowth.json"
+        lines=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).delta.total)' "$RUNNER_TEMP/codegrowth.json")
+        over=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).over)' "$RUNNER_TEMP/codegrowth.json")
+        echo "lines=$lines" >> "$GITHUB_OUTPUT"
+        node "$CG" diff "$base" "$HEAD_SHA" --markdown --threshold "$THRESHOLD" > "$RUNNER_TEMP/codegrowth.md"
+        cat "$RUNNER_TEMP/codegrowth.md" >> "$GITHUB_STEP_SUMMARY"
+
+        existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- codegrowth:pr -->"))][0].id // empty')
+        body=$(cat "$RUNNER_TEMP/codegrowth.md")
+        if [ -n "$existing" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$existing" -f body="$body" > /dev/null
+        elif [ "$THRESHOLD" = "0" ] || [ "$over" = "true" ]; then
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+        fi
+        if [ "$FAIL" = "true" ] && [ "$over" = "true" ]; then
+          echo "::error title=codegrowth::This PR grows the code by $lines lines (threshold $THRESHOLD)."
+          exit 1
+        fi
+
+    - name: Growth alerts
+      if: inputs.mode == 'check'
+      shell: bash
+      env:
+        CG: ${{ github.action_path }}/cli/codegrowth.js
+        FAIL: ${{ inputs.fail-on-threshold }}
+      run: |
+        out=$(node "$CG" check)
+        echo "$out"
+        { echo '### codegrowth'; echo; echo '```'; echo "$out"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        if [ "$FAIL" = "true" ] && [ "$out" != "No growth alerts." ]; then exit 1; fi

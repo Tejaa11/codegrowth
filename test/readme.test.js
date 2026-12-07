@@ -40,6 +40,10 @@ test('upsert appends, then replaces in place, preserving surrounding text and CR
   assert.equal(crlf, `# T\r\n\r\n${START}\r\nx\r\n${END}\r\n`);
   assert.equal(upsertBlock('', 'B'), 'B\n');
   assert.throws(() => upsertBlock(`${START}\n`, 'B'), /only one of/);
+  // Markers quoted in prose are not treated as the block.
+  const prose = `Writes between \`${START}\` and \`${END}\`.\n\n## Stats\n\n${START}\nold\n${END}\n`;
+  assert.equal(upsertBlock(prose, `${START}\nnew\n${END}`), prose.replace('old', 'new'));
+  assert.equal(countLines(Buffer.from(prose)), 3, 'only the real block (and its separator line) is excluded');
 });
 
 test('the block itself is not counted as docs', () => {

@@ -84,7 +84,8 @@ export function countLines(buf) {
   const head = buf.subarray(0, Math.min(buf.length, 8000));
   if (head.includes(0)) return null;
   if (GENERATED_MARKER.test(buf.toString('utf8', 0, Math.min(buf.length, 512)))) return null;
-  const s = buf.indexOf(BLOCK_START);
+  let s = buf.indexOf(BLOCK_START);
+  while (s > 0 && buf[s - 1] !== 10) s = buf.indexOf(BLOCK_START, s + 1); // marker must start a line
   const e = s === -1 ? -1 : buf.indexOf(BLOCK_END, s);
   if (e !== -1) {
     let lineEnd = buf.indexOf(10, e);

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40" role="img">
+<title>Code size over time: 674, 1126, 2164, 2167, 2386, 2576, 3607, 3990 lines</title>
+<line x1="4" y1="36" x2="236" y2="36" stroke="#d0d7de" stroke-width="1"/>
+<polygon points="4,36 4,30.6 37.1,27 70.3,18.6 103.4,18.6 136.6,16.9 169.7,15.3 202.9,7.1 236,4 236,36" fill="#0969da" fill-opacity="0.12"/>
+<polyline points="4,30.6 37.1,27 70.3,18.6 103.4,18.6 136.6,16.9 169.7,15.3 202.9,7.1 236,4" fill="none" stroke="#0969da" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="236" cy="4" r="3" fill="#0969da"/>
+</svg>

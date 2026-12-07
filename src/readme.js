@@ -41,20 +41,36 @@ export function renderBlock(snap, { rows = 5, sparkline = null, notes = [] } = {
   return lines.join('\n');
 }
 
+// Finds a marker that sits on a line of its own, so markers quoted in prose
+// or inline code are left alone. Returns [lineStart, lineEnd) or null.
+function findMarker(text, marker, from = 0) {
+  let i = text.indexOf(marker, from);
+  while (i !== -1) {
+    const lineStart = text.lastIndexOf('\n', i - 1) + 1;
+    let lineEnd = text.indexOf('\n', i);
+    if (lineEnd === -1) lineEnd = text.length;
+    const before = text.slice(lineStart, i);
+    const after = text.slice(i + marker.length, lineEnd).replace(/\r$/, '');
+    if (!before.trim() && !after.trim()) return [i, i + marker.length];
+    i = text.indexOf(marker, i + marker.length);
+  }
+  return null;
+}
+
 // Replaces the block between the markers, or appends it at the end.
 export function upsertBlock(text, block) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const body = block.replace(/\r?\n/g, eol);
-  const start = text.indexOf(START);
-  const end = text.indexOf(END);
-  if (start === -1 && end === -1) {
+  const start = findMarker(text, START);
+  const end = start ? findMarker(text, END, start[1]) : findMarker(text, END);
+  if (!start && !end) {
     const trimmed = text.replace(/\s+$/, '');
     return (trimmed ? trimmed + eol + eol : '') + body + eol;
   }
-  if (start === -1 || end === -1 || end < start) {
+  if (!start || !end) {
     throw new Error(`found only one of ${START} / ${END}, or they are out of order; fix the markers and re-run`);
   }
-  return text.slice(0, start) + body + text.slice(end + END.length);
+  return text.slice(0, start[0]) + body + text.slice(end[1]);
 }
 
 // Finds the README in the repo root regardless of case (README.md, Readme.md,
