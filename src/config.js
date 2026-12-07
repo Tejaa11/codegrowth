@@ -5,7 +5,8 @@ export const CONFIG_FILE = '.codegrowth.json';
 
 export const DEFAULT_CONFIG = Object.freeze({
   // How many points to sample from history, and how to space them:
-  // "auto" (tags if there are enough, else weeks or months), "tag", "week", "month".
+  // "auto" (tags if there are enough, else weeks, months, or evenly spaced commits
+  // for young repos), "tag", "week", "month", "commit".
   points: 8,
   by: 'auto',
   // Extra paths to skip, gitignore-style globs. Vendored, generated and lock
@@ -78,7 +79,7 @@ export function merge(base, over) {
 function validate(c) {
   const problems = [];
   if (!Number.isInteger(c.points) || c.points < 2 || c.points > 52) problems.push('"points" must be an integer from 2 to 52');
-  if (!['auto', 'tag', 'week', 'month'].includes(c.by)) problems.push('"by" must be one of auto, tag, week, month');
+  if (!['auto', 'tag', 'week', 'month', 'commit'].includes(c.by)) problems.push('"by" must be one of auto, tag, week, month, commit');
   if (!Array.isArray(c.ignore)) problems.push('"ignore" must be an array of globs');
   for (const [k, v] of Object.entries(c.categories || {})) {
     if (!['source', 'tests', 'docs', 'config'].includes(k)) problems.push(`unknown category "${k}" (use source, tests, docs, config)`);

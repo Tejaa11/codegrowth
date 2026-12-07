@@ -2,12 +2,18 @@ import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
+import { snapshot } from './snapshot.js';
+import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
 
 const HELP = `codegrowth - notice when your codebase grows too fast, and prune it
 
 Usage: codegrowth <command> [options]
 
 Commands:
+  snapshot             Measure code size over git history
+                         --by auto|tag|week|month|commit   how to space points
+                         --points <n>               how many points (default 8)
+                         --json                     print JSON
   init                 Write a starter ${CONFIG_FILE}
   config               Print the resolved configuration
   help                 Show this help
@@ -72,7 +78,36 @@ function out(io, text) {
   io.stdout.write(text.endsWith('\n') ? text : text + '\n');
 }
 
+const SNAPSHOT_OPTS = { ...COMMON, by: 'string', points: 'number', json: 'boolean' };
+
+export function takeSnapshot(argv, io, extra = {}) {
+  const { opts, positional } = parseArgs(argv, { ...SNAPSHOT_OPTS, ...extra });
+  const cwd = opts.cwd || io.cwd;
+  const config = loadConfig(cwd, opts.config);
+  if (opts.by && !['auto', 'tag', 'week', 'month', 'commit'].includes(opts.by)) throw new Error('--by must be auto, tag, week, month or commit');
+  const snap = snapshot(cwd, config, { by: opts.by, points: opts.points });
+  return { snap, config, opts, positional, cwd };
+}
+
+export function snapshotTable(snap) {
+  const rows = snap.points.map((p) => [
+    p.label, fmtNum(p.totals.source), fmtNum(p.totals.tests), fmtNum(p.totals.docs),
+    fmtNum(p.totals.config), fmtNum(p.totals.total), String(p.deps),
+  ]);
+  const first = snap.points[0];
+  const last = snap.points[snap.points.length - 1];
+  const summary = `${fmtNum(last.totals.total)} lines in ${last.files} files, `
+    + `${fmtPct(pctChange(first.totals.total, last.totals.total))} since ${first.label} (by ${snap.by})`;
+  return `${textTable(['point', 'source', 'tests', 'docs', 'config', 'total', 'deps'], rows)}\n\n${summary}`;
+}
+
 const commands = {
+  async snapshot(argv, io) {
+    const { snap, opts } = takeSnapshot(argv, io);
+    out(io, opts.json ? JSON.stringify(snap, null, 2) : snapshotTable(snap));
+    return 0;
+  },
+
   async init(argv, io) {
     const { opts } = parseArgs(argv, { ...COMMON, force: 'boolean' });
     const cwd = opts.cwd || io.cwd;
