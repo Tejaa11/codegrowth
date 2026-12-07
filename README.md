@@ -126,6 +126,10 @@ jobs:
 | 2026-12-07 226c52d | 1.9k | 950 | 199 | 3.3k (+13%) |
 <!-- codegrowth:end -->
 
+## Contributing
+
+Issues and pull requests are welcome, especially reports of `prune` false positives. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [changelog](CHANGELOG.md).
+
 ## License
 
 MIT
