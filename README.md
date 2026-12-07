@@ -10,6 +10,8 @@ AI coding agents make it easy to add code and easy to miss how fast it piles up:
 
 It is a Claude Code plugin and a plain Node CLI (Node 20+, no dependencies), so it also runs in CI.
 
+**[See the live demo →](https://nolawi.github.io/codegrowth/)** It runs codegrowth on a small repo through steady growth, two agent-heavy weeks and a cleanup, and shows the real alerts and prune suggestions.
+
 ## Install
 
 In Claude Code:
