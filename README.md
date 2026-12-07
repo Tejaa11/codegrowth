@@ -69,6 +69,63 @@ node cli/codegrowth.js init                # write a starter .codegrowth.json
 
 Lines are read straight from git objects at each point (`git ls-tree` and `git cat-file`), so nothing is checked out and the working tree is untouched. Binary files, files over 1 MB, and files marked `@generated` or `DO NOT EDIT` are skipped, as are common vendored and build directories and lock files. codegrowth's own README block is not counted, so writing it doesn't change the numbers.
 
+## GitHub Action
+
+Refresh the README block on a schedule, and comment on pull requests that add a lot of code:
+
+```yaml
+name: codegrowth
+on:
+  schedule: [{ cron: "0 6 * * 1" }]
+  pull_request:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  readme:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: nolawi/codegrowth@main
+        with: { mode: readme, commit: true }
+  pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: nolawi/codegrowth@main
+        with: { mode: pr, threshold: 300 }
+```
+
+| Input | Default | What it does |
+|---|---|---|
+| `mode` | `readme` | `readme` refreshes the block, `pr` comments on the pull request, `check` reports growth alerts |
+| `commit` | `false` | `readme` mode: commit and push the block when it changed |
+| `file` | config | `readme` mode: markdown file to write |
+| `threshold` | `300` | `pr` mode: comment once the PR adds at least this many lines (an existing comment is always updated) |
+| `fail-on-threshold` | `false` | Fail the job when the PR is over the threshold (`pr`) or any alert fires (`check`) |
+
+`fetch-depth: 0` matters: with a shallow checkout there is no history to measure.
+
+## This repo
+
+<!-- codegrowth:start -->
+**Code size:** 4k lines (+492% since 2026-12-07 a1bd8da) · source 1.9k · tests 950
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time" src=".codegrowth/growth-light.svg" height="32"></picture>
+
+| Date | Source | Tests | Docs | Total |
+|:--|--:|--:|--:|--:|
+| 2026-12-07 1bab49d | 999 | 455 | 679 | 2.2k (+0.1%) |
+| 2026-12-07 7a768f3 | 1.1k | 539 | 679 | 2.4k (+10%) |
+| 2026-12-07 e79709c | 1.1k | 697 | 679 | 2.6k (+8%) |
+| 2026-12-07 6e5a7d9 | 1.8k | 906 | 809 | 3.6k (+40%) |
+| 2026-12-07 7ffc65b | 1.9k | 950 | 852 | 4k (+11%) |
+<!-- codegrowth:end -->
+
 ## License
 
 MIT

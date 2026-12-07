@@ -8,6 +8,7 @@ import { snapshot } from './snapshot.js';
 import { writeReadme } from './readme.js';
 import { computeAlerts, formatAlerts } from './alerts.js';
 import { pruneReport } from './prune.js';
+import { diffCommits, diffMarkdown } from './diff.js';
 import { repoRoot } from './git.js';
 import { relative } from 'node:path';
 import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
@@ -31,6 +32,11 @@ Commands:
   prune                Suggest what to cut: duplicates, unreferenced files, unused
                        dependencies, biggest recent additions (never deletes)
                          --limit <n>                items per section (default 10)
+                         --json                     print JSON
+  diff <base> [<head>] Line growth between two commits (default head: HEAD)
+                         --markdown                 PR-comment markdown
+                         --threshold <lines>        flag growth at or above this
+                         --fail                     exit 1 when over the threshold
                          --json                     print JSON
   hook <event>         Claude Code hook entry point (session-start, stop, session-end);
                          reads the hook's JSON on stdin
@@ -233,6 +239,22 @@ const commands = {
     const report = pruneReport(repoRoot(cwd), config, { snapshot: snap, limit: opts.limit || 10 });
     out(io, opts.json ? JSON.stringify(report, null, 2) : formatPrune(report));
     return 0;
+  },
+
+  async diff(argv, io) {
+    const { opts, positional } = parseArgs(argv, { ...COMMON, markdown: 'boolean', json: 'boolean', threshold: 'number', fail: 'boolean' });
+    const cwd = opts.cwd || io.cwd;
+    if (!positional[0]) throw new Error('usage: codegrowth diff <base> [<head>]');
+    const config = loadConfig(cwd, opts.config);
+    const d = diffCommits(repoRoot(cwd), config, positional[0], positional[1] || 'HEAD');
+    const over = Boolean(opts.threshold) && d.delta.total >= opts.threshold;
+    if (opts.json) out(io, JSON.stringify({ ...d, threshold: opts.threshold ?? null, over }, null, 2));
+    else if (opts.markdown) out(io, diffMarkdown(d, { threshold: opts.threshold }));
+    else {
+      const rows = ['source', 'tests', 'docs', 'config', 'total'].map((c) => [c, fmtNum(d.before[c]), fmtNum(d.after[c]), (d.delta[c] > 0 ? '+' : '') + fmtNum(d.delta[c])]);
+      out(io, `${textTable(['', 'before', 'after', 'change'], rows)}\n\n+${fmtNum(d.added)} / -${fmtNum(d.removed)} lines in ${d.files.length} files`);
+    }
+    return opts.fail && over ? 1 : 0;
   },
 
   async init(argv, io) {
