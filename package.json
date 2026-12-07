@@ -4,10 +4,10 @@
   "description": "Notice when AI-assisted coding is growing your codebase too fast, and get suggestions for what to prune.",
   "type": "module",
   "bin": {
-    "codegrowth": "bin/codegrowth.js"
+    "codegrowth": "cli/codegrowth.js"
   },
   "files": [
-    "bin",
+    "cli",
     "src",
     "README.md",
     "LICENSE"

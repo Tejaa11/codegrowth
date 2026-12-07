@@ -1,4 +1,6 @@
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
+import { startSession, loadSession, saveSession, endSession, measureSession, sessionSummary, sessionLimit } from './session.js';
+import { isGitRepo } from './git.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
@@ -25,6 +27,8 @@ Commands:
   check                Report growth alerts
                          --fail                     exit 1 when there are alerts
                          --json                     print JSON
+  hook <event>         Claude Code hook entry point (session-start, stop, session-end);
+                         reads the hook's JSON on stdin
   init                 Write a starter ${CONFIG_FILE}
   config               Print the resolved configuration
   help                 Show this help
@@ -112,7 +116,66 @@ export function snapshotTable(snap) {
   return `${textTable(['point', 'source', 'tests', 'docs', 'config', 'total', 'deps'], rows)}\n\n${summary}`;
 }
 
+function readStdin(io) {
+  if (typeof io.stdinText === 'string') return io.stdinText;
+  if (process.stdin.isTTY) return '';
+  try { return readFileSync(0, 'utf8'); } catch { return ''; }
+}
+
+// Runs one Claude Code hook event. Hooks must never get in the user's way,
+// so every failure is swallowed (set CODEGROWTH_DEBUG=1 to see it).
+async function runHook(event, io) {
+  let input = {};
+  try { input = JSON.parse(readStdin(io) || '{}'); } catch { /* not JSON */ }
+  const cwd = input.cwd || io.cwd;
+  const sessionId = input.session_id || 'default';
+  if (!isGitRepo(cwd)) return 0;
+  const root = repoRoot(cwd);
+  const config = loadConfig(root);
+  if (config.session.enabled === false) return 0;
+  const limit = sessionLimit(config);
+
+  if (event === 'session-start') {
+    startSession(root, config, sessionId, io.stateDir);
+    return 0; // SessionStart stdout becomes model context, so print nothing
+  }
+  const state = loadSession(sessionId, io.stateDir);
+  if (!state) {
+    if (event === 'stop') startSession(root, config, sessionId, io.stateDir); // plugin enabled mid-session
+    return 0;
+  }
+  const m = measureSession(state, config);
+  if (event === 'stop') {
+    const level = Math.floor(m.net / limit);
+    if (m.net > limit && level > (state.warnedLevel || 0)) {
+      out(io, JSON.stringify({ systemMessage: `${sessionSummary(m, limit)} Consider /codegrowth:prune before adding more.` }));
+      saveSession(sessionId, { ...state, warnedLevel: level }, io.stateDir);
+    }
+    return 0;
+  }
+  if (event === 'session-end') {
+    if (m.net > limit) out(io, JSON.stringify({ systemMessage: sessionSummary(m, limit) }));
+    endSession(sessionId, io.stateDir);
+    return 0;
+  }
+  throw new Error(`unknown hook event "${event}" (use session-start, stop or session-end)`);
+}
+
 const commands = {
+  async hook(argv, io) {
+    const event = argv[0];
+    if (!['session-start', 'stop', 'session-end'].includes(event)) {
+      io.stderr.write(`codegrowth: unknown hook event "${event}" (use session-start, stop or session-end)\n`);
+      return 2;
+    }
+    try {
+      return await runHook(event, io);
+    } catch (err) {
+      if (process.env.CODEGROWTH_DEBUG) io.stderr.write(`codegrowth hook: ${err.stack || err}\n`);
+      return 0;
+    }
+  },
+
   async snapshot(argv, io) {
     const { snap, opts } = takeSnapshot(argv, io);
     out(io, opts.json ? JSON.stringify(snap, null, 2) : snapshotTable(snap));

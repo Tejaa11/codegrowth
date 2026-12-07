@@ -28,5 +28,5 @@ jobs:
       - run: npm test
       - name: Dogfood on this repo
         run: |
-          node bin/codegrowth.js snapshot
-          node bin/codegrowth.js check
+          node cli/codegrowth.js snapshot
+          node cli/codegrowth.js check
