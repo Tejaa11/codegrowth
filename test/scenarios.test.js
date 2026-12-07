@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { FixtureRepo, lines, T0, DAY } from './fixture.js';
 import { run } from './helpers.js';
 
-const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'codegrowth.js');
+const BIN = join(dirname(fileURLToPath(import.meta.url)), '..', 'cli', 'codegrowth.js');
 const WEEK = 7 * DAY;
 
 function pkg(deps, dev = {}) {

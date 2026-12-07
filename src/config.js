@@ -41,6 +41,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     maxNewDeps: 5,
   },
   session: {
+    // Set to false to turn the Claude Code session hook off for this repo.
+    enabled: true,
     // Warn at the end of a Claude Code session that added more than this many lines.
     maxLines: 500,
   },

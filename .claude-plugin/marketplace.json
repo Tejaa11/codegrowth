@@ -1,0 +1,16 @@
+{
+  "name": "codegrowth",
+  "description": "codegrowth: notice when AI coding grows your codebase too fast, and prune it.",
+  "owner": {
+    "name": "nolawi",
+    "url": "https://github.com/nolawi"
+  },
+  "plugins": [
+    {
+      "name": "codegrowth",
+      "source": "./",
+      "category": "productivity",
+      "tags": ["code-size", "bloat", "dead-code", "git"]
+    }
+  ]
+}
