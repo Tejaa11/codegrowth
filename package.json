@@ -10,7 +10,8 @@
     "cli",
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=20"
@@ -26,5 +27,14 @@
     "dead-code",
     "git"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nolawi/codegrowth.git"
+  },
+  "homepage": "https://github.com/nolawi/codegrowth#readme",
+  "bugs": {
+    "url": "https://github.com/nolawi/codegrowth/issues"
+  },
+  "author": "nolawi"
 }

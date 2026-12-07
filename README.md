@@ -180,6 +180,10 @@ jobs:
 | 2026-12-07 399ff8c | 1.9k | 950 | 253 | 3.4k (+1.6%) |
 <!-- codegrowth:end -->
 
+## Contributing
+
+Issues and pull requests are welcome, especially reports of `prune` false positives. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [changelog](CHANGELOG.md).
+
 ## License
 
 MIT
