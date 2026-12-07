@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
 import { snapshot } from './snapshot.js';
 import { writeReadme } from './readme.js';
+import { computeAlerts, formatAlerts } from './alerts.js';
 import { repoRoot } from './git.js';
 import { relative } from 'node:path';
 import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
@@ -21,6 +22,9 @@ Commands:
                          --file <path>              markdown file (default README.md)
                          --no-svg                   skip the sparkline images
                          --check                    exit 1 if the block is out of date
+  check                Report growth alerts
+                         --fail                     exit 1 when there are alerts
+                         --json                     print JSON
   init                 Write a starter ${CONFIG_FILE}
   config               Print the resolved configuration
   help                 Show this help
@@ -118,7 +122,8 @@ const commands = {
   async readme(argv, io) {
     const { snap, config, opts, cwd } = takeSnapshot(argv, io, { file: 'string', svg: 'boolean', check: 'boolean' });
     const root = repoRoot(cwd);
-    const res = writeReadme(root, snap, config, { file: opts.file, svg: opts.svg, check: opts.check });
+    const notes = config.readme.alerts ? computeAlerts(snap, config.alerts).slice(0, 1).map((a) => `⚠️ ${a.message}`) : [];
+    const res = writeReadme(root, snap, config, { file: opts.file, svg: opts.svg, check: opts.check, notes });
     const names = res.changed.map((f) => relative(root, f).split('\\').join('/'));
     if (opts.check) {
       if (names.length) { out(io, `out of date: ${names.join(', ')} (run: codegrowth readme)`); return 1; }
@@ -127,6 +132,14 @@ const commands = {
     }
     out(io, names.length ? `updated ${names.join(', ')}` : 'already up to date');
     return 0;
+  },
+
+  async check(argv, io) {
+    const { snap, config, opts } = takeSnapshot(argv, io, { fail: 'boolean' });
+    const alerts = computeAlerts(snap, config.alerts);
+    if (opts.json) out(io, JSON.stringify({ alerts: alerts.map(({ id, message, data }) => ({ id, message, data })) }, null, 2));
+    else out(io, formatAlerts(alerts));
+    return opts.fail && alerts.length ? 1 : 0;
   },
 
   async init(argv, io) {

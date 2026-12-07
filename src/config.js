@@ -21,6 +21,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     sparkline: true,
     svgDir: '.codegrowth',
     rows: 5,
+    // Show the most important growth alert as a note under the summary.
+    alerts: true,
   },
   alerts: {
     // Lines grew more than this % in the latest interval.
@@ -31,8 +33,10 @@ export const DEFAULT_CONFIG = Object.freeze({
     testsVsSourceFactor: 1.5,
     // One directory accounts for at least this % of the latest growth.
     concentrationPct: 60,
-    // Ignore changes smaller than this many lines.
+    // Ignore changes smaller than this many lines...
     minLines: 200,
+    // ...or smaller than this % of the codebase.
+    minPct: 5,
     // More than this many new dependencies in the latest interval.
     maxNewDeps: 5,
   },
