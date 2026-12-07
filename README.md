@@ -1,6 +1,24 @@
 # codegrowth
 
-AI coding agents make it easy to add code and easy to miss how fast it piles up: duplicated helpers, dead files, unused dependencies, oversized tests. **codegrowth** makes that growth visible and nudges you to prune it.
+[![CI](https://github.com/nolawi/codegrowth/actions/workflows/ci.yml/badge.svg)](https://github.com/nolawi/codegrowth/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](package.json)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg)](#install)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
+
+**See how fast your codebase is growing, and get suggestions for what to prune.**
+
+## Why
+
+Coding agents make it easy to add code. They also make it easy to miss how fast it piles up. Each session adds another helper that almost duplicates one you have, a test file that re-tests the same path, a dependency for something the standard library already does, and files that nothing imports anymore. Every change looks fine in review, but a few weeks later the repo is twice the size and nobody decided that.
+
+codegrowth makes that growth visible and gives you a short list of things to cut:
+
+- you see it in your README, on every PR, and at the end of a Claude Code session, not months later
+- it measures what you actually maintain (source, tests, docs, config) and leaves out lock files, vendored code and generated output
+- it suggests only, and never deletes anything on its own
+
+## What it does
 
 - **Snapshot**: code size over git history (per release, week or month), split into source, tests, docs, config/data and dependency count. Any language, no checkout needed. Vendored, generated, lock and binary files are skipped.
 - **README block**: a compact summary, table and light/dark sparkline between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`. Re-running replaces it.
@@ -11,6 +29,42 @@ AI coding agents make it easy to add code and easy to miss how fast it piles up:
 It is a Claude Code plugin and a plain Node CLI (Node 20+, no dependencies), so it also runs in CI.
 
 **[See the live demo →](https://nolawi.github.io/codegrowth/)** It runs codegrowth on a small repo through steady growth, two agent-heavy weeks and a cleanup, and shows the real alerts and prune suggestions.
+
+## Example output
+
+On [expressjs/express](https://github.com/expressjs/express) (216 files, 8 releases, about 0.2 s):
+
+```
+$ codegrowth snapshot
+point          source  tests  docs  config  total  deps
+-------------  ------  -----  ----  ------  -----  ----
+v5.0.0-beta.3      5k    16k  4.9k     796    27k    49
+v5.0.0             5k    16k  5.1k     776    27k    48
+v5.0.1             5k    16k  5.1k     776    27k    48
+v5.1.0             5k    16k  5.2k     859    27k    43
+v5.2.0             5k    16k  4.3k     882    27k    44
+v5.2.1             5k    16k  4.3k     882    27k    44
+v5.3.0             5k    17k  4.3k     932    27k    44
+HEAD               5k    17k  4.3k     932    27k    44
+
+27k lines in 216 files, +1.7% since v5.0.0-beta.3 (by tag)
+
+$ codegrowth check --by commit
+! Tests grew +91% since 2014-08-07 while source grew -15%. Look for duplicated or oversized tests.
+
+$ codegrowth prune
+Duplicated blocks
+     31 lines  test/express.json.js:515-545  ~  test/express.text.js:372-402
+     31 lines  test/express.json.js:515-545  ~  test/express.urlencoded.js:618-648
+     26 lines  test/express.json.js:376-401  ~  test/express.urlencoded.js:507-532
+...
+```
+
+At the end of a Claude Code session that went over the limit:
+
+> codegrowth: this session grew the code by +700 lines (source +700) across 1 file, over the 500-line limit. Biggest: lib/bloat.js (+700). Consider /codegrowth:prune before adding more.
+
+This repo's own block is at the [bottom of this README](#this-repo).
 
 ## Install
 
@@ -115,18 +169,22 @@ jobs:
 ## This repo
 
 <!-- codegrowth:start -->
-**Code size:** 3.3k lines (+395% since 2026-12-07 a1bd8da) · source 1.9k · tests 950
+**Code size:** 3.4k lines (+403% since 2026-12-07 a1bd8da) · source 1.9k · tests 950
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time" src=".codegrowth/growth-light.svg" height="32"></picture>
 
 | Date | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 2026-12-07 b02d0bc | 999 | 455 | 26 | 1.5k (+25%) |
-| 2026-12-07 f65f839 | 1.1k | 539 | 26 | 1.7k (+14%) |
+| 2026-12-07 f65f839 | 1.1k | 539 | 26 | 1.7k (+43%) |
 | 2026-12-07 3fa5d89 | 1.1k | 697 | 26 | 1.9k (+11%) |
 | 2026-12-07 3f421d0 | 1.8k | 906 | 156 | 3k (+54%) |
 | 2026-12-07 226c52d | 1.9k | 950 | 199 | 3.3k (+13%) |
+| 2026-12-07 399ff8c | 1.9k | 950 | 253 | 3.4k (+1.6%) |
 <!-- codegrowth:end -->
+
+## Contributing
+
+Issues and pull requests are welcome, especially reports of `prune` false positives. See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [changelog](CHANGELOG.md).
 
 ## License
 

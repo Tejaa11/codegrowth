@@ -1,0 +1,22 @@
+name: Prune false positive
+description: prune flagged a file, block or dependency that is actually used
+labels: [false-positive, prune]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: What was flagged?
+      description: File path, dependency name, or duplicated block
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: How is it actually used?
+      description: For example, a dynamic import, a config file, a framework convention or a CLI entry point.
+    validations:
+      required: true
+  - type: input
+    id: repo
+    attributes:
+      label: Public repo (optional)

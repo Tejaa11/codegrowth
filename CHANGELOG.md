@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - Unreleased
+
+First release.
+
+### Added
+
+- `codegrowth snapshot`: code size over git history (tags, weeks, months or evenly spaced commits), split into source, tests, docs and config/data, plus dependency counts. Reads git objects directly; no checkout.
+- Skip rules for vendored code, build output, lock files, minified bundles, binaries and generated files; `.codegrowth.json` for ignores, category overrides and thresholds.
+- `codegrowth readme`: a compact block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->` with a light/dark SVG sparkline; `--check` for CI.
+- `codegrowth check`: growth alerts (spikes, above-baseline growth, tests outpacing source, concentrated growth, dependency bursts).
+- `codegrowth prune`: duplicate files and blocks, unreferenced files, unused dependencies, biggest additions, and pointers to knip, depcheck, ts-prune, vulture, deadcode and jscpd. Suggests only.
+- `codegrowth diff`: growth between two commits, as a table, PR-comment markdown or JSON.
+- Claude Code plugin: `/codegrowth:snapshot` and `/codegrowth:prune` skills, and a session hook that warns when a session adds more than N lines.
+- GitHub Action: scheduled README refresh, PR growth comments and alert checks.
+- CI on macOS, Linux and Windows with Node 20, 22 and 24.
+
+[Unreleased]: https://github.com/nolawi/codegrowth/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nolawi/codegrowth/releases/tag/v0.1.0
