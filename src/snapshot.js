@@ -14,25 +14,97 @@ export function dirKey(path) {
   return parts[0];
 }
 
+// Relative points for --by ago: [label, days before now]. A point is the code as
+// it stood at that moment, i.e. the last commit at or before it.
+export const AGO_ANCHORS = [
+  ['now', 0], ['1 day ago', 1], ['2 days ago', 2], ['3 days ago', 3], ['1 week ago', 7], ['2 weeks ago', 14],
+  ['1 month ago', 30], ['2 months ago', 61], ['3 months ago', 91], ['6 months ago', 182],
+  ['1 year ago', 365], ['2 years ago', 730], ['3 years ago', 1095], ['5 years ago', 1826],
+];
+// Which anchors survive when there are more than --points of them.
+const AGO_PRIORITY = ['now', 'first commit', '1 week ago', '1 month ago', '1 day ago', '3 months ago', '1 year ago',
+  '2 weeks ago', '6 months ago', '3 days ago', '2 years ago', '2 months ago', '5 years ago', '2 days ago', '3 years ago'];
+
+function relDay(days) {
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${days} days ago`;
+}
+
+// "now", "40 min ago", "5 hours ago", "3 days ago": for commit-spaced points.
+function relTime(secs) {
+  if (secs < 60) return 'now';
+  if (secs < 3600) return `${Math.round(secs / 60)} min ago`;
+  if (secs < DAY) { const h = Math.round(secs / 3600); return h === 1 ? '1 hour ago' : `${h} hours ago`; }
+  const d = Math.round(secs / DAY);
+  return d === 1 ? '1 day ago' : `${d} days ago`;
+}
+
+function agoPoints(log, n, now) {
+  const oldest = log[log.length - 1];
+  const rank = (p) => AGO_PRIORITY.indexOf(p.label);
+  const cands = [];
+  const byCommit = new Map();
+  for (const [label, days] of AGO_ANCHORS) {
+    const t = now - days * DAY;
+    const entry = days === 0 ? log[0] : log.find((e) => e.time <= t);
+    if (!entry) break; // before the first commit
+    const same = byCommit.get(entry.commit);
+    if (same) {
+      // Nothing changed in between, so both labels are true: keep the more useful one.
+      if (rank({ label }) < rank(same)) same.label = label;
+      continue;
+    }
+    const p = { label, commit: entry.commit, time: entry.time };
+    byCommit.set(entry.commit, p);
+    cands.push(p);
+  }
+  if (!byCommit.has(oldest.commit)) cands.push({ label: 'first commit', commit: oldest.commit, time: oldest.time });
+  const keep = new Set([...cands].sort((a, b) => rank(a) - rank(b)).slice(0, n));
+  return cands.filter((p) => keep.has(p)).reverse();
+}
+
+// The last commit of each of the last n days that have commits (UTC days).
+function dayPoints(log, n, now) {
+  const points = [];
+  const today = Math.floor(now / DAY);
+  let lastDay = null;
+  for (const e of log) {
+    const d = Math.floor(e.time / DAY);
+    if (d === lastDay) continue;
+    lastDay = d;
+    points.push({ label: relDay(today - d), commit: e.commit, time: e.time });
+    if (points.length === n) break;
+  }
+  if (points.length) points[0].label = 'now';
+  return points.reverse();
+}
+
 // Picks up to n commits from first-parent history, oldest first.
-export function selectPoints(cwd, { by = 'auto', points: n = 8 } = {}) {
+// `now` (unix seconds) anchors the relative modes; it defaults to the clock.
+export function selectPoints(cwd, { by = 'auto', points: n = 8, now = Math.floor(Date.now() / 1000) } = {}) {
   const log = firstParentLog(cwd);
   const head = log[0];
-  const oldest = log[log.length - 1];
+  now = Math.max(now, head.time);
 
   let mode = by;
   let tags = [];
   if (mode === 'auto' || mode === 'tag') tags = tagsOnHead(cwd);
+  let points;
   if (mode === 'auto') {
-    const span = head.time - oldest.time;
+    // Releases when there are enough of them; otherwise "now, 1 week ago,
+    // 1 month ago, ...". A repo with fewer than 3 distinct moments (say, made
+    // today) falls back to evenly spaced commits.
     if (tags.length >= 4) mode = 'tag';
-    else if (span < (n - 1) * 7 * DAY) mode = 'commit';
-    else if (span <= (n - 1) * 28 * DAY) mode = 'week';
-    else mode = 'month';
+    else {
+      points = agoPoints(log, n, now);
+      mode = points.length >= 3 ? 'ago' : 'commit';
+    }
   }
 
-  let points;
-  if (mode === 'tag') {
+  if (mode === 'ago') points = agoPoints(log, n, now);
+  else if (mode === 'day') points = dayPoints(log, n, now);
+  else if (mode === 'tag') {
     if (tags.length === 0) throw new Error('no tags reachable from HEAD; use --by week or --by month');
     const seen = new Set();
     const uniq = [];
@@ -52,7 +124,8 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8 } = {}) {
     const idx = new Set();
     const k = Math.min(n, chrono.length);
     for (let i = 0; i < k; i++) idx.add(k === 1 ? chrono.length - 1 : Math.round((i * (chrono.length - 1)) / (k - 1)));
-    points = [...idx].sort((a, b) => a - b).map((i) => ({ label: isoDate(chrono[i].time), commit: chrono[i].commit, time: chrono[i].time }));
+    points = [...idx].sort((a, b) => a - b).map((i) => ({ label: relTime(now - chrono[i].time), commit: chrono[i].commit, time: chrono[i].time }));
+    points[points.length - 1].label = 'now';
   } else {
     const boundaries = [head.time];
     if (mode === 'week') {
@@ -91,7 +164,8 @@ export function snapshot(cwd, config, overrides = {}) {
   if (!isGitRepo(cwd)) throw new Error(`not a git repository: ${cwd}`);
   if (!hasCommits(cwd)) throw new Error('the repository has no commits yet');
   const root = repoRoot(cwd);
-  const opts = { by: overrides.by || config.by, points: overrides.points || config.points };
+  const opts = { by: overrides.by || config.by, points: overrides.points || config.points, now: overrides.now };
+  if (opts.now === undefined) delete opts.now;
   const { by, points } = selectPoints(root, opts);
 
   const lineCache = new Map(); // sha -> lines | null
@@ -130,7 +204,7 @@ export function snapshot(cwd, config, overrides = {}) {
       fileLines.set(e.path, { lines, category: e.category });
     }
     totals.total = CATEGORIES.reduce((s, c) => s + totals[c], 0);
-    const point = { label: p.label, date: isoDate(p.time), commit: p.commit, totals, deps, files, skipped, dirs };
+    const point = { label: p.label, date: isoDate(p.time), time: p.time, commit: p.commit, totals, deps, files, skipped, dirs };
     if (i === 0 || i >= points.length - 2) Object.defineProperty(point, 'fileLines', { value: fileLines, enumerable: false });
     return point;
   });

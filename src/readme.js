@@ -24,7 +24,7 @@ export function renderBlock(snap, { rows = 5, sparkline = null, notes = [] } = {
   const pts = snap.points;
   const shown = pts.slice(-rows);
   const offset = pts.length - shown.length;
-  const label = snap.by === 'tag' ? 'Release' : 'Date';
+  const label = snap.by === 'tag' ? 'Release' : ['ago', 'day', 'commit'].includes(snap.by) ? 'When' : 'Date';
   const lines = [START, summaryLine(snap)];
   for (const n of notes) lines.push(`> ${n}`);
   if (sparkline) {

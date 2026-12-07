@@ -47,18 +47,23 @@ export function computeAlerts(snap, t) {
     });
   }
 
-  // 2. The latest interval grew much faster than the usual interval.
+  // 2. The latest interval grew much faster than the usual interval. Releases,
+  // weeks and months are compared per interval; relative points ("1 week ago",
+  // "1 month ago") are unevenly spaced, so they are compared per day.
   if (pts.length >= 4) {
+    const perDay = ['ago', 'day', 'commit'].includes(snap.by) && pts.every((p) => Number.isFinite(p.time));
+    const span = (a, b) => Math.max(b.time - a.time, 3600) / 86400;
+    const rate = (i) => (pts[i].totals.total - pts[i - 1].totals.total) / (perDay ? span(pts[i - 1], pts[i]) : 1);
     const earlier = [];
-    for (let i = 1; i < pts.length - 1; i++) earlier.push(pts[i].totals.total - pts[i - 1].totals.total);
+    for (let i = 1; i < pts.length - 1; i++) earlier.push(rate(i));
     const base = median(earlier);
-    if (material(delta, prev.totals.total) && base > 0 && delta > t.baselineFactor * base) {
-      const x = Math.round((delta / base) * 10) / 10;
-      alerts.push({
-        id: 'above-baseline',
-        message: `Latest growth (${fmtSigned(delta)} lines ${since}) is ${x}x the typical interval (${fmtSigned(Math.round(base))}).`,
-        data: { delta, baseline: base, factor: x },
-      });
+    const latest = rate(pts.length - 1);
+    if (material(delta, prev.totals.total) && base > 0 && latest > t.baselineFactor * base) {
+      const x = Math.round((latest / base) * 10) / 10;
+      const message = perDay
+        ? `Latest growth (${fmtSigned(delta)} lines ${since}, about ${fmtSigned(Math.round(latest))} a day) is ${x}x the usual pace (about ${fmtSigned(Math.round(base))} a day).`
+        : `Latest growth (${fmtSigned(delta)} lines ${since}) is ${x}x the typical interval (${fmtSigned(Math.round(base))}).`;
+      alerts.push({ id: 'above-baseline', message, data: { delta, baseline: base, factor: x, perDay } });
     }
   }
 

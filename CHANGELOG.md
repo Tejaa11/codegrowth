@@ -10,7 +10,7 @@ First release.
 
 ### Added
 
-- `codegrowth snapshot`: code size over git history (tags, weeks, months or evenly spaced commits), split into source, tests, docs and config/data, plus dependency counts. Reads git objects directly; no checkout.
+- `codegrowth snapshot`: code size over git history ("now, 1 week ago, 1 month ago", commit days, tags, weeks, months or evenly spaced commits), split into source, tests, docs and config/data, plus dependency counts. Reads git objects directly; no checkout.
 - Skip rules for vendored code, build output, lock files, minified bundles, binaries and generated files; `.codegrowth.json` for ignores, category overrides and thresholds.
 - `codegrowth readme`: a compact block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->` with a light/dark SVG sparkline; `--check` for CI.
 - `codegrowth check`: growth alerts (spikes, above-baseline growth, tests outpacing source, concentrated growth, dependency bursts).
