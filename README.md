@@ -113,17 +113,17 @@ jobs:
 ## This repo
 
 <!-- codegrowth:start -->
-**Code size:** 4k lines (+492% since 2026-12-07 a1bd8da) · source 1.9k · tests 950
+**Code size:** 3.3k lines (+395% since 2026-12-07 a1bd8da) · source 1.9k · tests 950
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time" src=".codegrowth/growth-light.svg" height="32"></picture>
 
 | Date | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 2026-12-07 1bab49d | 999 | 455 | 679 | 2.2k (+0.1%) |
-| 2026-12-07 7a768f3 | 1.1k | 539 | 679 | 2.4k (+10%) |
-| 2026-12-07 e79709c | 1.1k | 697 | 679 | 2.6k (+8%) |
-| 2026-12-07 6e5a7d9 | 1.8k | 906 | 809 | 3.6k (+40%) |
-| 2026-12-07 7ffc65b | 1.9k | 950 | 852 | 4k (+11%) |
+| 2026-12-07 b02d0bc | 999 | 455 | 26 | 1.5k (+25%) |
+| 2026-12-07 f65f839 | 1.1k | 539 | 26 | 1.7k (+14%) |
+| 2026-12-07 3fa5d89 | 1.1k | 697 | 26 | 1.9k (+11%) |
+| 2026-12-07 3f421d0 | 1.8k | 906 | 156 | 3k (+54%) |
+| 2026-12-07 226c52d | 1.9k | 950 | 199 | 3.3k (+13%) |
 <!-- codegrowth:end -->
 
 ## License
