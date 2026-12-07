@@ -57,13 +57,16 @@ export function upsertBlock(text, block) {
   return text.slice(0, start) + body + text.slice(end + END.length);
 }
 
-// Finds the README in the repo root regardless of case (README.md, Readme.md, readme.markdown).
+// Finds the README in the repo root regardless of case (README.md, Readme.md,
+// readme.markdown), using the name as it is on disk so case-insensitive
+// filesystems (macOS, Windows) report the real file.
 export function findReadme(root, wanted) {
-  if (existsSync(join(root, wanted))) return wanted;
-  const lower = wanted.toLowerCase();
+  if (/[\\/]/.test(wanted)) return wanted;
   const names = readdirSync(root);
-  const exact = names.find((n) => n.toLowerCase() === lower);
-  if (exact) return exact;
+  if (names.includes(wanted)) return wanted;
+  const lower = wanted.toLowerCase();
+  const sameName = names.find((n) => n.toLowerCase() === lower);
+  if (sameName) return sameName;
   if (lower === 'readme.md') {
     const any = names.find((n) => /^readme\.(md|markdown)$/i.test(n));
     if (any) return any;
