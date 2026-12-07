@@ -56,7 +56,10 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8 } = {}) {
   } else {
     const boundaries = [head.time];
     if (mode === 'week') {
-      for (let i = 1; i < n; i++) boundaries.push(head.time - i * 7 * DAY);
+      // Calendar weeks (Monday 00:00 UTC), so labels stay put between runs.
+      const d = new Date(head.time * 1000);
+      const monday = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 1000 - ((d.getUTCDay() + 6) % 7) * DAY;
+      for (let i = 0; i < n - 1; i++) boundaries.push(monday - i * 7 * DAY - 1); // end of the previous week
     } else {
       const d = new Date(head.time * 1000);
       let y = d.getUTCFullYear();
@@ -71,7 +74,7 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8 } = {}) {
     for (const b of boundaries) {
       const entry = log.find((e) => e.time <= b);
       if (!entry) break;
-      points.push({ label: isoDate(b === head.time ? head.time : b), commit: entry.commit, time: entry.time });
+      points.push({ label: isoDate(b), commit: entry.commit, time: entry.time });
     }
     points.reverse();
   }

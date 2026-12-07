@@ -3,6 +3,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
 import { snapshot } from './snapshot.js';
+import { writeReadme } from './readme.js';
+import { repoRoot } from './git.js';
+import { relative } from 'node:path';
 import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
 
 const HELP = `codegrowth - notice when your codebase grows too fast, and prune it
@@ -14,6 +17,10 @@ Commands:
                          --by auto|tag|week|month|commit   how to space points
                          --points <n>               how many points (default 8)
                          --json                     print JSON
+  readme               Write the codegrowth block into README.md (between markers)
+                         --file <path>              markdown file (default README.md)
+                         --no-svg                   skip the sparkline images
+                         --check                    exit 1 if the block is out of date
   init                 Write a starter ${CONFIG_FILE}
   config               Print the resolved configuration
   help                 Show this help
@@ -105,6 +112,20 @@ const commands = {
   async snapshot(argv, io) {
     const { snap, opts } = takeSnapshot(argv, io);
     out(io, opts.json ? JSON.stringify(snap, null, 2) : snapshotTable(snap));
+    return 0;
+  },
+
+  async readme(argv, io) {
+    const { snap, config, opts, cwd } = takeSnapshot(argv, io, { file: 'string', svg: 'boolean', check: 'boolean' });
+    const root = repoRoot(cwd);
+    const res = writeReadme(root, snap, config, { file: opts.file, svg: opts.svg, check: opts.check });
+    const names = res.changed.map((f) => relative(root, f).split('\\').join('/'));
+    if (opts.check) {
+      if (names.length) { out(io, `out of date: ${names.join(', ')} (run: codegrowth readme)`); return 1; }
+      out(io, 'up to date');
+      return 0;
+    }
+    out(io, names.length ? `updated ${names.join(', ')}` : 'already up to date');
     return 0;
   },
 
