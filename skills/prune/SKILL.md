@@ -24,6 +24,6 @@ node "${CLAUDE_PLUGIN_ROOT}/cli/codegrowth.js" prune --json $ARGUMENTS
    - `unusedDependencies`: declared npm/Python dependencies nothing seems to import
    - `tools`: dedicated analyzers that fit this stack and whether they're installed
 2. For each tool with `installed: true`, run its `command` and fold its findings in. These are read-only analyzers. If a tool isn't installed, don't install it; mention its `install` command once at the end.
-3. Before you call something dead, check it: search for the file name, export or package name (dynamic imports, config files, scripts, framework conventions such as routes or plugins). Drop anything you find a use for.
+3. Before you call something dead, check it: search for the file name, export or package name (dynamic imports, config files, scripts, framework conventions such as routes or plugins). Drop anything you find a use for. When there are more than about five candidates, hand the list to the `codegrowth:prune-checker` agent instead, so the searching happens in its own context, and use its verdicts.
 4. Report a short, prioritized list, biggest likely savings first. For each item give the path or package, about how many lines it would save, why it looks removable, and how confident you are. Group copy-pasted blocks that share a helper you could extract.
 5. End by offering concrete next steps the user can pick from, such as "remove these 3 files", "extract the duplicated retry logic into one helper" or "drop these 2 dependencies". Wait for their choice before changing anything.

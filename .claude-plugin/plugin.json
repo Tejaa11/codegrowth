@@ -10,5 +10,27 @@
   "homepage": "https://github.com/nolawi/codegrowth",
   "repository": "https://github.com/nolawi/codegrowth",
   "license": "MIT",
-  "keywords": ["code-size", "bloat", "growth", "dead-code", "prune", "git"]
+  "keywords": [
+    "code-size",
+    "bloat",
+    "growth",
+    "dead-code",
+    "prune",
+    "git"
+  ],
+  "documentationUrl": "https://github.com/nolawi/codegrowth#readme",
+  "supportUrl": "https://github.com/nolawi/codegrowth/issues",
+  "userConfig": {
+    "session_max_lines": {
+      "type": "number",
+      "title": "Session line limit",
+      "description": "Warn when one Claude Code session grows the code by more than this many lines. Leave empty to use the repo's .codegrowth.json, or 500.",
+      "min": 1
+    },
+    "session_warnings": {
+      "type": "boolean",
+      "title": "Session warnings",
+      "description": "Show the codegrowth warning when a session passes the line limit. Turn off to keep only the skills."
+    }
+  }
 }

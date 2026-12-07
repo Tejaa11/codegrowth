@@ -128,6 +128,11 @@ export function sessionSummary(m, limit) {
   return s;
 }
 
+// The plugin's "Session warnings" option, when the user turned it off.
+export function sessionWarningsOff() {
+  return String(process.env.CLAUDE_PLUGIN_OPTION_SESSION_WARNINGS).toLowerCase() === 'false';
+}
+
 export function sessionLimit(config) {
   const env = Number(process.env.CLAUDE_PLUGIN_OPTION_SESSION_MAX_LINES);
   return Number.isFinite(env) && env > 0 ? env : config.session.maxLines;
