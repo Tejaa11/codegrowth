@@ -1,0 +1,30 @@
+{
+  "name": "codegrowth",
+  "version": "0.1.0",
+  "description": "Notice when AI-assisted coding is growing your codebase too fast, and get suggestions for what to prune.",
+  "type": "module",
+  "bin": {
+    "codegrowth": "bin/codegrowth.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "code-size",
+    "bloat",
+    "dead-code",
+    "git"
+  ],
+  "license": "MIT"
+}
