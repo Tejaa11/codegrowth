@@ -10,5 +10,13 @@
   "homepage": "https://github.com/nolawi/codegrowth",
   "repository": "https://github.com/nolawi/codegrowth",
   "license": "MIT",
-  "keywords": ["code-size", "bloat", "growth", "dead-code", "prune", "git"]
+  "keywords": [
+    "code-size",
+    "bloat",
+    "growth",
+    "dead-code",
+    "prune",
+    "git"
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }
