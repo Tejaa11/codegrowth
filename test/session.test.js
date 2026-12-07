@@ -104,6 +104,6 @@ test('plugin manifest, marketplace and hooks are well-formed', () => {
     assert.match(cmd, /\$\{CLAUDE_PLUGIN_ROOT\}\/cli\/codegrowth\.js" hook /);
   }
   const skill = readFileSync(join(ROOT, 'skills/snapshot/SKILL.md'), 'utf8');
-  assert.match(skill, /^---\ndescription: .+\n/);
+  assert.match(skill, /^---\r?\ndescription: .+\r?\n/);
   assert.ok(!readdirSync(ROOT).includes('bin'), 'a top-level bin/ keeps claude.ai and Cowork from installing the plugin');
 });
