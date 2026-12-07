@@ -7,6 +7,7 @@ import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
 import { snapshot } from './snapshot.js';
 import { writeReadme } from './readme.js';
 import { computeAlerts, formatAlerts } from './alerts.js';
+import { pruneReport } from './prune.js';
 import { repoRoot } from './git.js';
 import { relative } from 'node:path';
 import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
@@ -26,6 +27,10 @@ Commands:
                          --check                    exit 1 if the block is out of date
   check                Report growth alerts
                          --fail                     exit 1 when there are alerts
+                         --json                     print JSON
+  prune                Suggest what to cut: duplicates, unreferenced files, unused
+                       dependencies, biggest recent additions (never deletes)
+                         --limit <n>                items per section (default 10)
                          --json                     print JSON
   hook <event>         Claude Code hook entry point (session-start, stop, session-end);
                          reads the hook's JSON on stdin
@@ -161,6 +166,24 @@ async function runHook(event, io) {
   throw new Error(`unknown hook event "${event}" (use session-start, stop or session-end)`);
 }
 
+export function formatPrune(r) {
+  const lines = ['Prune suggestions (codegrowth only suggests; nothing was changed)'];
+  const section = (title, items, fmt) => {
+    lines.push('', title);
+    if (!items.length) lines.push('  none found');
+    else for (const it of items) lines.push(`  ${fmt(it)}`);
+  };
+  if (r.since) section(`Biggest additions since ${r.since}`, r.biggestAdditions, (a) => `+${fmtNum(a.delta).padEnd(5)} ${a.path}${a.isNew ? ' (new)' : ''}`);
+  section(`Duplicate files (${fmtNum(r.totals.duplicateFileLines)} redundant lines)`, r.duplicateFiles, (d) => `${String(d.lines).padStart(5)} lines  ${d.paths.join(' = ')}`);
+  section('Duplicated blocks', r.duplicateBlocks, (b) => `${String(b.lines).padStart(5)} lines  ${b.occurrences.map((o) => `${o.path}:${o.start}-${o.end}`).join('  ~  ')}`);
+  section('Files nothing seems to import (verify before removing)', r.unreferencedFiles, (f) => `${String(f.lines).padStart(5)} lines  ${f.path}`);
+  section('Dependencies nothing seems to import', r.unusedDependencies, (d) => `${d.name}  (${d.manifest} ${d.field})`);
+  lines.push('', 'Dedicated tools for a deeper pass');
+  if (!r.tools.length) lines.push('  none for this stack');
+  for (const t of r.tools) lines.push(`  ${t.name}: ${t.why}. ${t.installed ? `Run: ${t.command}` : `Not installed (${t.install})`}`);
+  return lines.join('\n');
+}
+
 const commands = {
   async hook(argv, io) {
     const event = argv[0];
@@ -203,6 +226,13 @@ const commands = {
     if (opts.json) out(io, JSON.stringify({ alerts: alerts.map(({ id, message, data }) => ({ id, message, data })) }, null, 2));
     else out(io, formatAlerts(alerts));
     return opts.fail && alerts.length ? 1 : 0;
+  },
+
+  async prune(argv, io) {
+    const { snap, config, opts, cwd } = takeSnapshot(argv, io, { limit: 'number' });
+    const report = pruneReport(repoRoot(cwd), config, { snapshot: snap, limit: opts.limit || 10 });
+    out(io, opts.json ? JSON.stringify(report, null, 2) : formatPrune(report));
+    return 0;
   },
 
   async init(argv, io) {

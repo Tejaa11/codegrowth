@@ -40,6 +40,12 @@ const SOURCE_EXT = new Set([
   'html', 'htm', 'graphql', 'gql', 'proto', 'sol', 'tf', 'hcl', 'gd', 'glsl', 'wgsl', 'hlsl', 'asm', 's',
 ]);
 
+export function isCodeFile(path) {
+  const base = path.slice(path.lastIndexOf('/') + 1);
+  const dot = base.lastIndexOf('.');
+  return dot > 0 && SOURCE_EXT.has(base.slice(dot + 1).toLowerCase());
+}
+
 // Returns "source" | "tests" | "docs" | "config" | null (skipped).
 export function classify(path, config) {
   if (matchesAny(path, config.ignore)) return null;
