@@ -85,7 +85,7 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8 } = {}) {
   return { by: mode, points };
 }
 
-// Measures each point. Returns the snapshot; the last two points also carry
+// Measures each point. Returns the snapshot; the first and last two points carry
 // a non-enumerable `fileLines` Map(path -> { lines, category }) for alerts.
 export function snapshot(cwd, config, overrides = {}) {
   if (!isGitRepo(cwd)) throw new Error(`not a git repository: ${cwd}`);
@@ -131,7 +131,7 @@ export function snapshot(cwd, config, overrides = {}) {
     }
     totals.total = CATEGORIES.reduce((s, c) => s + totals[c], 0);
     const point = { label: p.label, date: isoDate(p.time), commit: p.commit, totals, deps, files, skipped, dirs };
-    if (i >= points.length - 2) Object.defineProperty(point, 'fileLines', { value: fileLines, enumerable: false });
+    if (i === 0 || i >= points.length - 2) Object.defineProperty(point, 'fileLines', { value: fileLines, enumerable: false });
     return point;
   });
 
