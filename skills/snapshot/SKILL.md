@@ -23,7 +23,7 @@ Arguments from the user: `$ARGUMENTS`
    - which category grew fastest (for example, tests growing much faster than source)
    - each alert in plain words, naming the directory or files involved
    - if there are alerts, suggest `/codegrowth:prune` to look for what to cut
-4. If the arguments include `readme`, or the user asked for the README block, run `readme` (pass `--file <path>` if they named a markdown file, `--no-svg` if they don't want images). It writes a short block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`, and light/dark sparkline SVGs in `.codegrowth/`. Show the user the block and list the files it changed. Do not commit unless the user asks.
+4. If the arguments include `readme`, or the user asked for the README block, run `readme` (pass `--file <path>` if they named a markdown file, `--no-svg` if they don't want images). It writes a short block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`, and a light/dark growth chart (SVG) in `.codegrowth/`. Show the user the block and list the files it changed. Do not commit unless the user asks.
 
 ## Notes
 

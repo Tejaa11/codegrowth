@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fmtNum, fmtPct, pctChange } from './format.js';
-import { sparklineSvg } from './sparkline.js';
+import { growthChartSvg } from './sparkline.js';
 
 export const START = '<!-- codegrowth:start -->';
 export const END = '<!-- codegrowth:end -->';
@@ -29,7 +29,7 @@ export function renderBlock(snap, { rows = 5, sparkline = null, notes = [] } = {
   for (const n of notes) lines.push(`> ${n}`);
   if (sparkline) {
     lines.push('');
-    lines.push(`<picture><source media="(prefers-color-scheme: dark)" srcset="${sparkline.dark}"><img alt="Code size over time" src="${sparkline.light}" height="32"></picture>`);
+    lines.push(`<picture><source media="(prefers-color-scheme: dark)" srcset="${sparkline.dark}"><img alt="Code size over time by category" src="${sparkline.light}" width="720"></picture>`);
   }
   lines.push('', `| ${label} | Source | Tests | Docs | Total |`, '|:--|--:|--:|--:|--:|');
   shown.forEach((p, i) => {
@@ -104,10 +104,9 @@ export function writeReadme(root, snap, config, { file, svg, check = false, note
   let sparkline = null;
   const svgFiles = {};
   if (useSvg && snap.points.length > 1) {
-    const values = snap.points.map((p) => p.totals.total);
     for (const theme of ['light', 'dark']) {
       const abs = join(root, rc.svgDir, `growth-${theme}.svg`);
-      svgFiles[theme] = { abs, content: sparklineSvg(values, theme) };
+      svgFiles[theme] = { abs, content: growthChartSvg(snap.points, theme) };
     }
     const rel = (abs) => toPosix(relative(dirname(mdPath), abs));
     sparkline = { light: rel(svgFiles.light.abs), dark: rel(svgFiles.dark.abs) };

@@ -21,7 +21,7 @@ codegrowth makes that growth visible and gives you a short list of things to cut
 ## What it does
 
 - **Snapshot**: code size over git history (now, 1 week ago, 1 month ago and so on, or per release), split into source, tests, docs, config/data and dependency count. Any language, no checkout needed. Vendored, generated, lock and binary files are skipped.
-- **README block**: a compact summary, table and light/dark sparkline between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`. Re-running replaces it.
+- **README block**: a compact summary, a light/dark growth chart (source, tests, docs + config) and a table between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`. Re-running replaces it.
 - **Growth alerts**: flags spikes, growth well above your usual pace, tests outgrowing source, one directory taking most of the new lines, and bursts of new dependencies.
 - **Prune suggestions** ("tree shake"): duplicate files and copy-pasted blocks, files nothing imports, dependencies nothing imports, and the biggest recent additions, plus which dedicated tools (knip, depcheck, ts-prune, vulture, deadcode, jscpd) fit your stack. It only suggests; nothing is deleted unless you ask.
 - **Session hook**: in Claude Code, warns when a session has added more than N lines, with a one-line summary.
@@ -192,16 +192,16 @@ jobs:
 ## This repo
 
 <!-- codegrowth:start -->
-**Code size:** 4.4k lines (+558% since 1 hour ago) · source 2.5k · tests 1k
+**Code size:** 4.4k lines (+558% since 2 hours ago a1bd8da) · source 2.5k · tests 1k
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time" src=".codegrowth/growth-light.svg" height="32"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time by category" src=".codegrowth/growth-light.svg" width="720"></picture>
 
 | When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 42 min ago 3f421d0 | 1.8k | 906 | 156 | 3k (+71%) |
-| 26 min ago | 1.9k | 950 | 253 | 3.4k (+15%) |
-| 25 min ago | 1.9k | 950 | 351 | 3.6k (+5.4%) |
-| 4 min ago | 2.4k | 977 | 353 | 4.2k (+16%) |
+| 2 hours ago 226c52d | 1.9k | 950 | 199 | 3.3k (+74%) |
+| 1 hour ago 399ff8c | 1.9k | 950 | 253 | 3.4k (+1.6%) |
+| 1 hour ago a351605 | 1.9k | 950 | 351 | 3.6k (+5.4%) |
+| 59 min ago | 2.4k | 977 | 353 | 4.2k (+16%) |
 | now | 2.5k | 1k | 453 | 4.4k (+6.8%) |
 <!-- codegrowth:end -->
 
