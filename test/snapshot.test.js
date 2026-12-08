@@ -144,6 +144,19 @@ test('semver tags sort by version, not by date', () => {
     r.commit(T0 + 3 * DAY, { 'a.js': lines(4) }).tag('v2.0.0-rc.1');
     r.commit(T0 + 4 * DAY, { 'a.js': lines(5) }).tag('v2.0.0');
     const { points } = selectPoints(r.dir, { by: 'tag', points: 8 });
-    assert.deepEqual(points.map((p) => p.label), ['v1.0.0', 'v1.0.1', 'v1.1.0', 'v2.0.0-rc.1', 'v2.0.0']);
+    // With 4+ stable releases, prereleases are left out.
+    assert.deepEqual(points.map((p) => p.label), ['v1.0.0', 'v1.0.1', 'v1.1.0', 'v2.0.0']);
+  } finally { r.cleanup(); }
+});
+
+test('prereleases are kept when there are few stable releases', () => {
+  const r = new FixtureRepo();
+  try {
+    r.commit(T0, { 'a.js': lines(1) }).tag('v1.0.0');
+    r.commit(T0 + DAY, { 'a.js': lines(2) }).tag('v2.0.0-alpha.1');
+    r.commit(T0 + 2 * DAY, { 'a.js': lines(3) }).tag('v2.0.0-alpha.2');
+    r.commit(T0 + 3 * DAY, { 'a.js': lines(4) }).tag('v2.0.0');
+    const { points } = selectPoints(r.dir, { by: 'tag', points: 8 });
+    assert.deepEqual(points.map((p) => p.label), ['v1.0.0', 'v2.0.0-alpha.1', 'v2.0.0-alpha.2', 'v2.0.0']);
   } finally { r.cleanup(); }
 });

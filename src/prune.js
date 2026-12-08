@@ -50,7 +50,7 @@ const PY_EXT = new Set(['py', 'pyi']);
 export function duplicateFiles(files, { minLines = 10 } = {}) {
   const byHash = new Map();
   for (const f of files) {
-    if (f.lines < minLines || f.category === 'docs') continue;
+    if (f.lines < minLines || f.category === 'docs' || posix.basename(f.path).startsWith('.')) continue; // .gitignore copies etc.
     const h = createHash('sha1').update(f.text.replace(/\r\n/g, '\n')).digest('hex');
     if (!byHash.has(h)) byHash.set(h, []);
     byHash.get(h).push(f);
@@ -223,7 +223,9 @@ export function unreferencedFiles(root, files) {
     const noExt = stripExt(f.path);
     const base = posix.basename(noExt);
     if (ENTRY.test(base) || /\.d$/.test(base)) continue;
-    if (/(^|\/)(bin|scripts|cli|migrations|\.github)\//.test(f.path)) continue; // run directly
+    if (/(^|\/)(bin|scripts|cli|migrations|\.github|examples?|benchmarks?|bench|demos?|tools)\//.test(f.path)) continue; // run directly
+    if (/^\./.test(posix.basename(f.path)) || /rc\.[cm]?[jt]s$/.test(f.path)) continue; // .prettierrc.js, .eslintrc.cjs ...
+    if (/\.test-d\.ts$/.test(f.path)) continue; // tsd type tests
     if (isJs && /(^|\/)(pages|app|routes|stories|\.storybook)\//.test(f.path)) continue; // filesystem-routed (Next, Remix, SvelteKit...)
     if (/\.(stories|config|setup)\./.test(f.path)) continue;
     if (pkgTargets.has(noExt)) continue;
@@ -239,7 +241,7 @@ export function unreferencedFiles(root, files) {
 
 // ---------- unused dependencies ----------
 
-const JS_TOOLING = /^(@types\/|eslint|@eslint\/|prettier|typescript$|ts-node$|tsx$|tslib$|vitest$|jest$|@jest\/|ts-jest$|mocha$|chai$|nyc$|c8$|husky$|lint-staged$|@commitlint\/|commitlint|vite$|@vitejs\/|webpack|rollup|esbuild$|@swc\/|swc$|babel|@babel\/|postcss|autoprefixer$|tailwindcss$|@tailwindcss\/|nodemon$|concurrently$|rimraf$|cross-env$|npm-run-all|turbo$|lerna$|nx$|@nx\/|semantic-release|@changesets\/|playwright$|@playwright\/|cypress$|storybook$|@storybook\/|typedoc$|knip$|depcheck$|ts-prune$|jscpd$|@biomejs\/|biome$|oxlint$|tsup$|unbuild$)/;
+const JS_TOOLING = /^(@types\/|eslint|(@[^/]+\/)?(eslint|prettier|stylelint)-(plugin|config)|neostandard$|standard$|tsd$|@eslint\/|prettier|typescript$|ts-node$|tsx$|tslib$|vitest$|jest$|@jest\/|ts-jest$|mocha$|chai$|nyc$|c8$|husky$|lint-staged$|@commitlint\/|commitlint|vite$|@vitejs\/|webpack|rollup|esbuild$|@swc\/|swc$|babel|@babel\/|postcss|autoprefixer$|tailwindcss$|@tailwindcss\/|nodemon$|concurrently$|rimraf$|cross-env$|npm-run-all|turbo$|lerna$|nx$|@nx\/|semantic-release|@changesets\/|playwright$|@playwright\/|cypress$|storybook$|@storybook\/|typedoc$|knip$|depcheck$|ts-prune$|jscpd$|@biomejs\/|biome$|oxlint$|tsup$|unbuild$)/;
 
 const PY_IMPORT_NAMES = {
   beautifulsoup4: ['bs4'], pyyaml: ['yaml'], pillow: ['PIL'], 'scikit-learn': ['sklearn'], 'python-dateutil': ['dateutil'],
@@ -254,7 +256,15 @@ function pyReqName(line) {
   return m ? m[1] : null;
 }
 
-export function unusedDependencies(files) {
+// Is `name` imported anywhere in the checkout, including files codegrowth
+// skips (build scripts, generated code)? Used to double-check npm candidates.
+function importedAnywhere(root, name) {
+  const pats = [`'${name}'`, `"${name}"`, `'${name}/`, `"${name}/`, `\`${name}\``];
+  const r = spawnSync('git', ['grep', '-q', '-F', ...pats.flatMap((p) => ['-e', p]), '--', '.', ':!*package.json', ':!*package-lock.json', ':!*npm-shrinkwrap.json', ':!*.lock', ':!*pnpm-lock.yaml'], { cwd: root, stdio: 'ignore' });
+  return r.status === 0;
+}
+
+export function unusedDependencies(files, root = null) {
   const results = [];
   const specRoots = new Set();
   const configTexts = [];
@@ -283,6 +293,7 @@ export function unusedDependencies(files) {
         if (JS_TOOLING.test(name)) continue;
         if (scripts.includes(name) || scripts.includes(name.split('/').pop())) continue;
         if (configText.includes(name)) continue;
+        if (root && importedAnywhere(root, name)) continue;
         results.push({ ecosystem: 'npm', manifest: f.path, name, field });
       }
     }
@@ -362,7 +373,7 @@ export function pruneReport(root, config, { snapshot: snap, limit = 10 } = {}) {
     duplicateFiles: dupFiles.slice(0, limit),
     duplicateBlocks: blocks.slice(0, limit),
     unreferencedFiles: unreferencedFiles(root, files).slice(0, limit),
-    unusedDependencies: unusedDependencies(files).slice(0, limit * 2),
+    unusedDependencies: unusedDependencies(files, root).slice(0, limit * 2),
     biggestAdditions: [],
     tools: suggestTools(root, files),
     totals: {

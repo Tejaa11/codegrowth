@@ -48,6 +48,7 @@ function countGoMod(text) {
   let n = 0;
   let inBlock = false;
   for (const raw of text.split(/\r?\n/)) {
+    if (/\/\/\s*indirect\b/.test(raw)) continue; // transitive, not chosen by the project
     const l = raw.replace(/\/\/.*/, '').trim();
     if (inBlock) {
       if (l === ')') inBlock = false;
