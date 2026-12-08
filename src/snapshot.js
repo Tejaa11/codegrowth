@@ -183,6 +183,7 @@ export function snapshot(cwd, config, overrides = {}) {
   const opts = { by: overrides.by || config.by, points: overrides.points || config.points, now: overrides.now };
   if (opts.now === undefined) delete opts.now;
   const { by, points } = selectPoints(root, opts);
+  if (overrides.onProgress) overrides.onProgress(`measuring ${points.length} point${points.length === 1 ? '' : 's'} (by ${by})...`);
 
   const lineCache = new Map(); // sha -> lines | null
   const manifestText = new Map(); // sha -> text

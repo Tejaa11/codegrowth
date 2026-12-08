@@ -112,8 +112,16 @@ export function takeSnapshot(argv, io, extra = {}) {
   const cwd = opts.cwd || io.cwd;
   const config = loadConfig(cwd, opts.config);
   if (opts.by && !['auto', 'ago', 'day', 'tag', 'week', 'month', 'commit'].includes(opts.by)) throw new Error('--by must be auto, ago, day, tag, week, month or commit');
-  const snap = snapshot(cwd, config, { by: opts.by, points: opts.points });
-  return { snap, config, opts, positional, cwd };
+  // A short status line on interactive terminals, erased once the numbers are in.
+  const tty = !opts.json && io.stderr && io.stderr.isTTY;
+  let shown = false;
+  const onProgress = tty ? (msg) => { io.stderr.write(msg); shown = true; } : undefined;
+  try {
+    const snap = snapshot(cwd, config, { by: opts.by, points: opts.points, onProgress });
+    return { snap, config, opts, positional, cwd };
+  } finally {
+    if (shown) io.stderr.write('\r\x1b[K');
+  }
 }
 
 export function snapshotTable(snap) {
