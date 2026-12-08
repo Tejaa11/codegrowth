@@ -209,15 +209,15 @@ codegrowth measuring itself, refreshed by its own GitHub Action:
 MIT
 
 <!-- codegrowth:start -->
-**Code size:** 4.8k lines (+616% since 3 hours ago) · source 2.7k · tests 1.1k
+**Code size:** 4.9k lines (+623% since 6 hours ago) · source 2.7k · tests 1.1k
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time by category" src=".codegrowth/growth-light.svg" width="720"></picture>
 
 | When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 2 hours ago ddb7075 | 1.9k | 950 | 253 | 3.4k (+15%) |
-| 1 hour ago | 2.4k | 977 | 353 | 4.2k (+22%) |
-| 10 min ago | 2.5k | 1.1k | 463 | 4.5k (+8.3%) |
-| 9 min ago | 2.6k | 1.1k | 475 | 4.7k (+4.4%) |
-| now | 2.7k | 1.1k | 525 | 4.8k (+2.8%) |
+| 4 h 51 min ago | 1.9k | 950 | 351 | 3.6k (+7.1%) |
+| 4 hours ago | 2.5k | 1k | 362 | 4.3k (+20%) |
+| 3 h 11 min ago | 2.6k | 1.1k | 471 | 4.6k (+7.6%) |
+| 3 h 8 min ago | 2.7k | 1.1k | 481 | 4.7k (+2.8%) |
+| now | 2.7k | 1.1k | 527 | 4.9k (+2.8%) |
 <!-- codegrowth:end -->
