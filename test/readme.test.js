@@ -4,7 +4,7 @@ import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FixtureRepo, lines, T0, DAY } from './fixture.js';
 import { renderBlock, upsertBlock, START, END } from '../src/readme.js';
-import { sparklineSvg } from '../src/sparkline.js';
+import { sparklineSvg, growthChartSvg } from '../src/sparkline.js';
 import { countLines } from '../src/classify.js';
 import { run } from './helpers.js';
 
@@ -53,12 +53,21 @@ test('the block itself is not counted as docs', () => {
   assert.equal(countLines(Buffer.from(`# T\r\n\r\n${START}\r\n1\r\n${END}\r\n`)), 1, 'CRLF');
 });
 
-test('sparkline svg is deterministic and themed', () => {
-  const light = sparklineSvg([10, 20, 15], 'light');
-  assert.equal(light, sparklineSvg([10, 20, 15], 'light'));
-  assert.match(light, /^<svg [^>]*viewBox="0 0 240 40"/);
-  assert.match(sparklineSvg([10, 20, 15], 'dark'), /#4493f8/);
+test('growth chart svg is deterministic, themed and labelled', () => {
+  const pts = [
+    { label: '1 month ago', totals: { source: 100, tests: 50, docs: 10, config: 5, total: 165 } },
+    { label: '1 week ago 1234567', totals: { source: 200, tests: 60, docs: 10, config: 5, total: 275 } },
+    { label: 'now', totals: { source: 400, tests: 300, docs: 12, config: 6, total: 718 } },
+  ];
+  const light = growthChartSvg(pts, 'light');
+  assert.equal(light, growthChartSvg(pts, 'light'));
+  assert.match(light, /#257de0/);
+  assert.match(growthChartSvg(pts, 'dark'), /#338ced/);
+  for (const s of ['Source', 'Tests', 'Docs + config', '718 lines', '+335% since 1 month ago', '1 week ago<']) assert.ok(light.includes(s), s);
+  assert.doesNotMatch(light, /1234567/, 'commit suffix is dropped from axis labels');
+  assert.doesNotMatch(light, /NaN|undefined/);
   assert.doesNotMatch(sparklineSvg([5], 'light'), /NaN/);
+  assert.match(light, /^<svg[^>]+width="720" height="220"/);
 });
 
 test('readme command writes the block and svgs, and is idempotent', async () => {

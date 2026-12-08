@@ -25,7 +25,7 @@ Commands:
                          --json                     print JSON
   readme               Write the codegrowth block into README.md (between markers)
                          --file <path>              markdown file (default README.md)
-                         --no-svg                   skip the sparkline images
+                         --no-svg                   skip the chart images
                          --check                    exit 1 if the block is out of date
   check                Report growth alerts
                          --fail                     exit 1 when there are alerts

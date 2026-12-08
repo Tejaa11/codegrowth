@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The README chart is now a 720 x 220 line chart of source, tests and docs + config, with a legend, axis, end labels and the total, instead of a 32 px sparkline of the total.
+
 ### Added
 
 - Plugin options `session_max_lines` and `session_warnings` (set them in `/plugin configure` or `/config`).
@@ -28,7 +32,7 @@ First release.
 
 - `codegrowth snapshot`: code size over git history ("now, 1 week ago, 1 month ago", commit days, tags, weeks, months or evenly spaced commits), split into source, tests, docs and config/data, plus dependency counts. Reads git objects directly; no checkout.
 - Skip rules for vendored code, build output, lock files, minified bundles, binaries and generated files; `.codegrowth.json` for ignores, category overrides and thresholds.
-- `codegrowth readme`: a compact block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->` with a light/dark SVG sparkline; `--check` for CI.
+- `codegrowth readme`: a compact block between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->` with a light/dark SVG chart of source, tests and docs + config over time; `--check` for CI.
 - `codegrowth check`: growth alerts (spikes, above-baseline growth, tests outpacing source, concentrated growth, dependency bursts).
 - `codegrowth prune`: duplicate files and blocks, unreferenced files, unused dependencies, biggest additions, and pointers to knip, depcheck, ts-prune, vulture, deadcode and jscpd. Suggests only.
 - `codegrowth diff`: growth between two commits, as a table, PR-comment markdown or JSON.
