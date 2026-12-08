@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 720 220" role="img" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
-<title>Code size over time. 6 h 12 min ago: 674 lines; 5 h 37 min ago: 1923 lines; 5 h 20 min ago: 3393 lines; 4 h 55 min ago: 4288 lines; 4 hours ago: 4612 lines; 3 hours ago: 4828 lines; 6 min ago: 4902 lines; now: 5004 lines</title>
+<title>Code size over time. 6 h 13 min ago: 674 lines; 5 h 38 min ago: 1923 lines; 5 h 22 min ago: 3576 lines; 4 h 56 min ago: 4434 lines; 4 hours ago: 4695 lines; 30 min ago: 4842 lines; 6 min ago: 4922 lines; now: 5045 lines</title>
 <rect x="44" y="8" width="12" height="3" rx="1.5" fill="#257de0"/>
 <text x="61" y="13" font-size="12" fill="#59636e">Source</text>
 <rect x="121" y="8" width="12" height="3" rx="1.5" fill="#f47230"/>
 <text x="138" y="13" font-size="12" fill="#59636e">Tests</text>
 <rect x="191" y="8" width="12" height="3" rx="1.5" fill="#00b894"/>
 <text x="208" y="13" font-size="12" fill="#59636e">Docs + config</text>
-<text x="716" y="13" font-size="12" fill="#59636e" text-anchor="end"><tspan fill="#1f2328" font-weight="600">5k lines</tspan> · +642% since 6 h 12 min ago</text>
+<text x="716" y="13" font-size="12" fill="#59636e" text-anchor="end"><tspan fill="#1f2328" font-weight="600">5k lines</tspan> · +649% since 6 h 13 min ago</text>
 <line x1="44" y1="192" x2="608" y2="192" stroke="#afb8c1" stroke-width="1"/>
 <text x="36" y="196" font-size="11" fill="#59636e" text-anchor="end">0</text>
 <line x1="44" y1="139.3" x2="608" y2="139.3" stroke="#d8dee4" stroke-width="1"/>
@@ -15,16 +15,16 @@
 <text x="36" y="90.7" font-size="11" fill="#59636e" text-anchor="end">2k</text>
 <line x1="44" y1="34" x2="608" y2="34" stroke="#d8dee4" stroke-width="1"/>
 <text x="36" y="38" font-size="11" fill="#59636e" text-anchor="end">3k</text>
-<text x="44" y="212" font-size="11" fill="#59636e" text-anchor="start">6 h 12 min ago</text>
-<text x="282.3" y="212" font-size="11" fill="#59636e" text-anchor="middle">4 h 55 min ago</text>
+<text x="44" y="212" font-size="11" fill="#59636e" text-anchor="start">6 h 13 min ago</text>
+<text x="282.3" y="212" font-size="11" fill="#59636e" text-anchor="middle">4 h 56 min ago</text>
 <text x="600" y="212" font-size="11" fill="#59636e" text-anchor="end">now</text>
-<polyline points="44,192 123.4,132.3 202.9,92.6 282.3,60.2 361.7,56.9 441.1,51.2 520.6,49.7 600,47.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="600" cy="47.5" r="3.5" fill="#257de0"/>
-<polyline points="44,192 123.4,155.3 202.9,142 282.3,138.1 361.7,133.1 441.1,132.4 520.6,131 600,128.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="600" cy="128.2" r="3.5" fill="#f47230"/>
-<polyline points="44,156.5 123.4,187.2 202.9,162.7 282.3,151.9 361.7,143.2 441.1,138.1 520.6,137.2 600,136.8" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="600" cy="136.8" r="3.5" fill="#00b894"/>
-<text x="610" y="51.5" font-size="12" fill="#1f2328">Source <tspan fill="#59636e">2.7k</tspan></text>
-<text x="610" y="132.2" font-size="12" fill="#1f2328">Tests <tspan fill="#59636e">1.2k</tspan></text>
-<text x="610" y="147.2" font-size="12" fill="#1f2328">Docs + config <tspan fill="#59636e">1k</tspan></text>
+<polyline points="44,192 123.4,132.3 202.9,92.6 282.3,60 361.7,53.2 441.1,51.2 520.6,49.3 600,46.4" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="46.4" r="3.5" fill="#257de0"/>
+<polyline points="44,192 123.4,155.3 202.9,142 282.3,136.9 361.7,132.6 441.1,132.4 520.6,130.4 600,127.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="127.2" r="3.5" fill="#f47230"/>
+<polyline points="44,156.5 123.4,187.2 202.9,153.1 282.3,145.6 361.7,143 441.1,137.3 520.6,137.1 600,136.7" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="136.7" r="3.5" fill="#00b894"/>
+<text x="610" y="50.4" font-size="12" fill="#1f2328">Source <tspan fill="#59636e">2.8k</tspan></text>
+<text x="610" y="131.2" font-size="12" fill="#1f2328">Tests <tspan fill="#59636e">1.2k</tspan></text>
+<text x="610" y="146.2" font-size="12" fill="#1f2328">Docs + config <tspan fill="#59636e">1.1k</tspan></text>
 </svg>
