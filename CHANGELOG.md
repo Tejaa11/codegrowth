@@ -13,6 +13,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Plugin options `session_max_lines` and `session_warnings` (set them in `/plugin configure` or `/config`).
 - `prune-checker` agent that verifies prune candidates in its own context.
 - `claude plugin eval` cases for skill triggering, and `claude plugin validate --strict` in CI.
+- Clearer README, CONTRIBUTING and issue templates (bug reports ask where it happened and which version; false positives ask which check).
 
 ### Fixed
 

@@ -2,6 +2,19 @@ name: Bug report
 description: Something broke, or the numbers look wrong
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. A command we can run and its output is the fastest way to a fix.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - CLI (npx codegrowth)
+        - Claude Code plugin (skills or hooks)
+        - GitHub Action
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
@@ -19,6 +32,11 @@ body:
     id: repo
     attributes:
       label: Public repo where it happens (optional)
+  - type: input
+    id: version
+    attributes:
+      label: codegrowth version
+      description: From `npx codegrowth --version`, the plugin list, or the Action ref you use
   - type: input
     id: env
     attributes:

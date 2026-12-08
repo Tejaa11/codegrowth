@@ -6,9 +6,21 @@ body:
     id: problem
     attributes:
       label: What problem would this solve?
+      description: Tell us what you were trying to do. The problem matters more than the solution.
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: What would you like to happen?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried instead?
+      description: Another tool, a workaround, or a config option that almost works.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to open a PR for this
