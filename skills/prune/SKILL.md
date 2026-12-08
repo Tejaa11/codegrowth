@@ -1,6 +1,6 @@
 ---
 description: Find what could be cut from this codebase ("tree shake"): duplicate files and copy-pasted blocks, files nothing imports, dependencies nothing imports, and the biggest recent additions. Suggests only. Use when the user asks to prune, slim down, de-bloat or clean up the repo, find dead code or unused dependencies, or after codegrowth warns that code grew fast.
-argument-hint: "[--limit N] [--by tag|week|month|commit]"
+argument-hint: "[--limit N] [--by ago|day|tag|week|month|commit]"
 allowed-tools: Bash(node:*)
 ---
 

@@ -20,7 +20,7 @@ codegrowth makes that growth visible and gives you a short list of things to cut
 
 ## What it does
 
-- **Snapshot**: code size over git history (per release, week or month), split into source, tests, docs, config/data and dependency count. Any language, no checkout needed. Vendored, generated, lock and binary files are skipped.
+- **Snapshot**: code size over git history (now, 1 week ago, 1 month ago and so on, or per release), split into source, tests, docs, config/data and dependency count. Any language, no checkout needed. Vendored, generated, lock and binary files are skipped.
 - **README block**: a compact summary, table and light/dark sparkline between `<!-- codegrowth:start -->` and `<!-- codegrowth:end -->`. Re-running replaces it.
 - **Growth alerts**: flags spikes, growth well above your usual pace, tests outgrowing source, one directory taking most of the new lines, and bursts of new dependencies.
 - **Prune suggestions** ("tree shake"): duplicate files and copy-pasted blocks, files nothing imports, dependencies nothing imports, and the biggest recent additions, plus which dedicated tools (knip, depcheck, ts-prune, vulture, deadcode, jscpd) fit your stack. It only suggests; nothing is deleted unless you ask.
@@ -95,7 +95,16 @@ node cli/codegrowth.js readme --check      # exit 1 if the block is out of date
 node cli/codegrowth.js init                # write a starter .codegrowth.json
 ```
 
-`--by tag|week|month|commit` and `--points N` choose the history points. By default codegrowth uses releases when there are at least 4 tags, otherwise weeks or months, and evenly spaced commits for young repos.
+`--by` and `--points N` choose the history points. By default codegrowth uses releases when there are at least 4 tags. Otherwise it shows the code as it stood at relative moments: now, 1 day, 3 days, 1 week, 2 weeks, 1 month, 3 months, 6 months and 1 year ago, plus the first commit, keeping up to `--points` of them. Moments with no commits in between fold into one row. A repo made today falls back to evenly spaced commits.
+
+| `--by` | Points |
+|:--|:--|
+| `auto` | the default described above |
+| `ago` | now, 1 week ago, 1 month ago, ... |
+| `day` | the last commit of each recent day that has commits |
+| `tag` | releases (semver order) |
+| `week`, `month` | calendar weeks or months |
+| `commit` | evenly spaced commits |
 
 ## Configuration
 

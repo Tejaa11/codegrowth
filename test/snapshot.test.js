@@ -40,21 +40,68 @@ test('auto picks tags when there are enough, then appends HEAD', () => {
   } finally { r.cleanup(); }
 });
 
-test('auto uses evenly spaced commits for young repos and months for old ones', () => {
+test('auto: evenly spaced commits for a repo made in one day', () => {
   const young = new FixtureRepo();
-  const old = new FixtureRepo();
   try {
     for (let i = 0; i < 10; i++) young.commit(T0 + i * 3600, { 'a.js': lines(i + 1) });
-    const y = selectPoints(young.dir, { by: 'auto', points: 4 });
+    const y = selectPoints(young.dir, { by: 'auto', points: 4, now: T0 + 10 * 3600 });
     assert.equal(y.by, 'commit');
     assert.equal(y.points.length, 4);
     assert.equal(new Set(y.points.map((p) => p.label)).size, 4, 'labels are unique');
+  } finally { young.cleanup(); }
+});
 
+test('day: the last commit of each day that has commits', () => {
+  const r = new FixtureRepo();
+  try {
+    // Commits on days 0, 0, 1 and 3; "now" is day 3 evening.
+    r.commit(T0, { 'a.js': lines(1) });
+    r.commit(T0 + 3600, { 'a.js': lines(2) });
+    r.commit(T0 + DAY, { 'a.js': lines(3) });
+    r.commit(T0 + 3 * DAY, { 'a.js': lines(4) });
+    const { by, points } = selectPoints(r.dir, { by: 'day', now: T0 + 3 * DAY + 3600 });
+    assert.equal(by, 'day');
+    assert.deepEqual(points.map((p) => p.label), ['3 days ago', '2 days ago', 'now']);
+    assert.equal(points[0].time, T0 + 3600);
+  } finally { r.cleanup(); }
+});
+
+test('auto: "now, 1 week ago, 1 month ago ..." for an older repo without releases', () => {
+  const r = new FixtureRepo();
+  try {
+    for (let i = 0; i < 12; i++) r.commit(T0 + i * 30 * DAY, { 'a.js': lines(i + 1) });
+    for (let i = 1; i <= 10; i++) r.commit(T0 + 330 * DAY + i * DAY, { 'a.js': lines(20 + i) });
+    const now = T0 + 341 * DAY;
+    const { by, points } = selectPoints(r.dir, { by: 'auto', points: 8, now });
+    assert.equal(by, 'ago');
+    assert.deepEqual(points.map((p) => p.label),
+      ['first commit', '6 months ago', '3 months ago', '2 months ago', '1 month ago', '1 week ago', '3 days ago', 'now']);
+    // Each point is the last commit at or before its moment.
+    const weekAgo = points.find((p) => p.label === '1 week ago');
+    assert.equal(weekAgo.time, T0 + 334 * DAY);
+  } finally { r.cleanup(); }
+});
+
+test('ago: quiet stretches collapse into one point', () => {
+  const r = new FixtureRepo();
+  try {
+    r.commit(T0, { 'a.js': lines(1) });
+    r.commit(T0 + 40 * DAY, { 'a.js': lines(2) });
+    const { points } = selectPoints(r.dir, { by: 'ago', now: T0 + 45 * DAY });
+    // Nothing changed in the last 5 days, so "1 day ago" and "3 days ago" fold into
+    // "now"; the first commit was still the state 1 week ago, which is the label kept.
+    assert.deepEqual(points.map((p) => p.label), ['1 week ago', 'now']);
+  } finally { r.cleanup(); }
+});
+
+test('auto: months for week/month config still work explicitly', () => {
+  const old = new FixtureRepo();
+  try {
     for (let i = 0; i < 12; i++) old.commit(T0 + i * 30 * DAY, { 'a.js': lines(i + 1) });
-    const o = selectPoints(old.dir, { by: 'auto', points: 8 });
+    const o = selectPoints(old.dir, { by: 'month', points: 8 });
     assert.equal(o.by, 'month');
     assert.equal(o.points.length, 8);
-  } finally { young.cleanup(); old.cleanup(); }
+  } finally { old.cleanup(); }
 });
 
 test('history shorter than the window yields fewer points', () => {

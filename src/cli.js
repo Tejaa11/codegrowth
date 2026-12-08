@@ -19,7 +19,8 @@ Usage: codegrowth <command> [options]
 
 Commands:
   snapshot             Measure code size over git history
-                         --by auto|tag|week|month|commit   how to space points
+                         --by auto|ago|day|tag|week|month|commit
+                                                    how to space points
                          --points <n>               how many points (default 8)
                          --json                     print JSON
   readme               Write the codegrowth block into README.md (between markers)
@@ -110,7 +111,7 @@ export function takeSnapshot(argv, io, extra = {}) {
   const { opts, positional } = parseArgs(argv, { ...SNAPSHOT_OPTS, ...extra });
   const cwd = opts.cwd || io.cwd;
   const config = loadConfig(cwd, opts.config);
-  if (opts.by && !['auto', 'tag', 'week', 'month', 'commit'].includes(opts.by)) throw new Error('--by must be auto, tag, week, month or commit');
+  if (opts.by && !['auto', 'ago', 'day', 'tag', 'week', 'month', 'commit'].includes(opts.by)) throw new Error('--by must be auto, ago, day, tag, week, month or commit');
   const snap = snapshot(cwd, config, { by: opts.by, points: opts.points });
   return { snap, config, opts, positional, cwd };
 }
@@ -122,8 +123,8 @@ export function snapshotTable(snap) {
   ]);
   const first = snap.points[0];
   const last = snap.points[snap.points.length - 1];
-  const summary = `${fmtNum(last.totals.total)} lines in ${last.files} files, `
-    + `${fmtPct(pctChange(first.totals.total, last.totals.total))} since ${first.label} (by ${snap.by})`;
+  const since = snap.points.length > 1 ? `, ${fmtPct(pctChange(first.totals.total, last.totals.total))} since ${first.label}` : '';
+  const summary = `${fmtNum(last.totals.total)} lines in ${last.files} files${since} (by ${snap.by})`;
   return `${textTable(['point', 'source', 'tests', 'docs', 'config', 'total', 'deps'], rows)}\n\n${summary}`;
 }
 
