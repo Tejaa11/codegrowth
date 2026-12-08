@@ -37,3 +37,15 @@ export function textTable(headers, rows) {
   const line = (r) => r.map((c, i) => (i === 0 ? c.padEnd(widths[i]) : c.padStart(widths[i]))).join('  ');
   return [line(all[0]), widths.map((w) => '-'.repeat(w)).join('  '), ...all.slice(1).map(line)].join('\n');
 }
+
+const BARS = '▁▂▃▄▅▆▇█';
+
+// One-line text sparkline, e.g. "▁▂▃▅▇". Scaled from min to max; a flat
+// series is drawn at the middle height so it doesn't read as zero.
+export function sparkText(values) {
+  if (!values.length) return '';
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  if (max === min) return BARS[3].repeat(values.length);
+  return values.map((v) => BARS[Math.round(((v - min) / (max - min)) * (BARS.length - 1))]).join('');
+}

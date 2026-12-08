@@ -11,7 +11,7 @@ import { pruneReport } from './prune.js';
 import { diffCommits, diffMarkdown } from './diff.js';
 import { repoRoot } from './git.js';
 import { relative } from 'node:path';
-import { fmtNum, fmtPct, pctChange, textTable } from './format.js';
+import { fmtNum, fmtPct, pctChange, textTable, sparkText } from './format.js';
 
 const HELP = `codegrowth - notice when your codebase grows too fast, and prune it
 
@@ -124,7 +124,8 @@ export function snapshotTable(snap) {
   const first = snap.points[0];
   const last = snap.points[snap.points.length - 1];
   const since = snap.points.length > 1 ? `, ${fmtPct(pctChange(first.totals.total, last.totals.total))} since ${first.label}` : '';
-  const summary = `${fmtNum(last.totals.total)} lines in ${last.files} files${since} (by ${snap.by})`;
+  const spark = snap.points.length > 1 ? `${sparkText(snap.points.map((p) => p.totals.total))}  ` : '';
+  const summary = `${spark}${fmtNum(last.totals.total)} lines in ${last.files} files${since} (by ${snap.by})`;
   return `${textTable(['point', 'source', 'tests', 'docs', 'config', 'total', 'deps'], rows)}\n\n${summary}`;
 }
 
