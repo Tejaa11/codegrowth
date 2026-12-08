@@ -8,6 +8,10 @@
 
 **See how fast your codebase is growing, and get suggestions for what to prune.**
 
+<a href="https://nolawi.github.io/codegrowth/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg"><img alt="Line chart of source, tests and docs + config over 10 weeks: steady growth, a spike during two agent-heavy weeks, then a drop after pruning" src="docs/hero-light.svg" width="720"></picture></a>
+
+<sub>A repo through steady growth, two agent-heavy weeks and a cleanup, measured by codegrowth. This is the same chart it adds to your README. [See the live demo →](https://nolawi.github.io/codegrowth/)</sub>
+
 ## Why
 
 Coding agents make it easy to add code. They also make it easy to miss how fast it piles up. Each session adds another helper that almost duplicates one you have, a test file that re-tests the same path, a dependency for something the standard library already does, and files that nothing imports anymore. Every change looks fine in review, but a few weeks later the repo is twice the size and nobody decided that.
@@ -31,6 +35,8 @@ It is a Claude Code plugin and a plain Node CLI (Node 20+, no dependencies), so 
 **[See the live demo →](https://nolawi.github.io/codegrowth/)** It runs codegrowth on a small repo through steady growth, two agent-heavy weeks and a cleanup, and shows the real alerts and prune suggestions.
 
 ## Example output
+
+<img src="docs/demo.gif" alt="codegrowth snapshot, check and prune on a repo after two agent-heavy weeks: alerts for a 60% jump, duplicate files, copy-pasted blocks and six unused dependencies" width="720">
 
 On [expressjs/express](https://github.com/expressjs/express) (216 files, 8 releases, about 0.2 s):
 

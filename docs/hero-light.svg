@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="240" viewBox="0 0 720 240" role="img" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Code size over time. 09-13: 134 lines; 09-20: 207 lines; 09-27: 297 lines; 10-04: 398 lines; 10-11: 510 lines; 10-18: 633 lines; 10-25: 767 lines; 11-01: 1268 lines; 11-08: 2032 lines; 11-13: 1528 lines</title>
+<rect x="44" y="8" width="12" height="3" rx="1.5" fill="#257de0"/>
+<text x="61" y="13" font-size="12" fill="#59636e">Source</text>
+<rect x="121" y="8" width="12" height="3" rx="1.5" fill="#f47230"/>
+<text x="138" y="13" font-size="12" fill="#59636e">Tests</text>
+<rect x="191" y="8" width="12" height="3" rx="1.5" fill="#00b894"/>
+<text x="208" y="13" font-size="12" fill="#59636e">Docs + config</text>
+<text x="716" y="13" font-size="12" fill="#59636e" text-anchor="end"><tspan fill="#1f2328" font-weight="600">1.5k lines</tspan> · +1040% since 09-13</text>
+<rect x="445.6" y="34" width="123.6" height="178" fill="#f47230" fill-opacity="0.1"/>
+<text x="450.6" y="47" font-size="11" fill="#59636e">agent-heavy weeks</text>
+<rect x="569.1" y="34" width="30.9" height="178" fill="#00b894" fill-opacity="0.1"/>
+<text x="574.1" y="47" font-size="11" fill="#59636e">pruned</text>
+<line x1="44" y1="212" x2="608" y2="212" stroke="#afb8c1" stroke-width="1"/>
+<text x="36" y="216" font-size="11" fill="#59636e" text-anchor="end">0</text>
+<line x1="44" y1="152.7" x2="608" y2="152.7" stroke="#d8dee4" stroke-width="1"/>
+<text x="36" y="156.7" font-size="11" fill="#59636e" text-anchor="end">500</text>
+<line x1="44" y1="93.3" x2="608" y2="93.3" stroke="#d8dee4" stroke-width="1"/>
+<text x="36" y="97.3" font-size="11" fill="#59636e" text-anchor="end">1k</text>
+<line x1="44" y1="34" x2="608" y2="34" stroke="#d8dee4" stroke-width="1"/>
+<text x="36" y="38" font-size="11" fill="#59636e" text-anchor="end">1.5k</text>
+<text x="44" y="232" font-size="11" fill="#59636e" text-anchor="start">09-13</text>
+<text x="291.1" y="232" font-size="11" fill="#59636e" text-anchor="middle">10-11</text>
+<text x="600" y="232" font-size="11" fill="#59636e" text-anchor="end">11-13</text>
+<polyline points="44,204.4 105.8,199.3 167.6,192.8 229.3,185.5 291.1,177.6 352.9,168.9 414.7,159.5 476.4,100.9 538.2,70.8 600,111.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="111.5" r="3.5" fill="#257de0"/>
+<polyline points="44,206.7 105.8,203.1 167.6,198.9 229.3,194.2 291.1,188.9 352.9,182.9 414.7,176.4 476.4,176.4 538.2,115.9 600,134.3" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="134.3" r="3.5" fill="#f47230"/>
+<polyline points="44,209 105.8,209 167.6,209 229.3,209 291.1,209 352.9,209 414.7,209 476.4,208.2 538.2,208.2 600,208.9" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="208.9" r="3.5" fill="#00b894"/>
+<text x="610" y="115.5" font-size="12" fill="#1f2328">Source <tspan fill="#59636e">847</tspan></text>
+<text x="610" y="138.3" font-size="12" fill="#1f2328">Tests <tspan fill="#59636e">655</tspan></text>
+<text x="610" y="212.9" font-size="12" fill="#1f2328">Docs + config <tspan fill="#59636e">26</tspan></text>
+</svg>
