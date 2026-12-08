@@ -192,18 +192,17 @@ jobs:
 ## This repo
 
 <!-- codegrowth:start -->
-**Code size:** 4.2k lines (+516% since 2026-12-07 a1bd8da) · source 2.4k · tests 977
-> ⚠️ scripts/ accounts for 93% of new lines since 2026-12-07 a351605 (+535 of +576). Biggest: scripts/build-demo.js (+357), scripts/demo-repo.js (+178).
+**Code size:** 4.4k lines (+558% since 1 hour ago) · source 2.5k · tests 1k
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time" src=".codegrowth/growth-light.svg" height="32"></picture>
 
-| Date | Source | Tests | Docs | Total |
+| When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 2026-12-07 5ba52cc | 1.3k | 806 | 122 | 2.4k (+38%) |
-| 2026-12-07 226c52d | 1.9k | 950 | 199 | 3.3k (+39%) |
-| 2026-12-07 399ff8c | 1.9k | 950 | 253 | 3.4k (+1.6%) |
-| 2026-12-07 a351605 | 1.9k | 950 | 351 | 3.6k (+5.4%) |
-| 2026-12-08 | 2.4k | 977 | 353 | 4.2k (+16%) |
+| 42 min ago 3f421d0 | 1.8k | 906 | 156 | 3k (+71%) |
+| 26 min ago | 1.9k | 950 | 253 | 3.4k (+15%) |
+| 25 min ago | 1.9k | 950 | 351 | 3.6k (+5.4%) |
+| 4 min ago | 2.4k | 977 | 353 | 4.2k (+16%) |
+| now | 2.5k | 1k | 453 | 4.4k (+6.8%) |
 <!-- codegrowth:end -->
 
 ## Contributing
