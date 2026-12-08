@@ -6,8 +6,8 @@ import { fmtNum, fmtPct, pctChange } from './format.js';
 // Series colors follow a validated categorical palette, stepped separately
 // for light and dark backgrounds. Text uses neutral inks, never series colors.
 export const THEMES = {
-  light: { series: ['#257de0', '#f47230', '#00b894'], text: '#1f2328', muted: '#59636e', grid: '#d8dee4', axis: '#afb8c1' },
-  dark: { series: ['#338ced', '#e76624', '#00a888'], text: '#f0f6fc', muted: '#9198a1', grid: '#30363d', axis: '#484f58' },
+  light: { band: ['#f47230', '#00b894'], bandOpacity: 0.1, series: ['#257de0', '#f47230', '#00b894'], text: '#1f2328', muted: '#59636e', grid: '#d8dee4', axis: '#afb8c1' },
+  dark: { band: ['#e76624', '#00a888'], bandOpacity: 0.16, series: ['#338ced', '#e76624', '#00a888'], text: '#f0f6fc', muted: '#9198a1', grid: '#30363d', axis: '#484f58' },
 };
 
 const SERIES = [
@@ -43,7 +43,8 @@ function spread(ys, gap, lo, hi) {
 }
 
 // points: snapshot points ({ label, totals }), oldest first.
-export function growthChartSvg(points, theme = 'light', { width = 720, height = 220 } = {}) {
+// bands: optional shaded spans [{ from, to, label, tone: 'warn' | 'good' }] by point index.
+export function growthChartSvg(points, theme = 'light', { width = 720, height = 220, bands = [] } = {}) {
   const t = THEMES[theme] || THEMES.light;
   const n = points.length;
   const L = 44; const R = 120; const T = 34; const B = 28;
@@ -70,6 +71,16 @@ export function growthChartSvg(points, theme = 'light', { width = 720, height = 
   // Headline on the same row: total now and change over the window.
   const pct = n > 1 && totals[0] ? ` · ${fmtPct(pctChange(totals[0], totals[n - 1]))} since ${esc(shortLabel(first.label))}` : '';
   out.push(`<text x="${width - 4}" y="13" font-size="12" fill="${t.muted}" text-anchor="end"><tspan fill="${t.text}" font-weight="600">${fmtNum(last.totals.total)} lines</tspan>${pct}</text>`);
+
+  // Shaded spans, e.g. "agent-heavy weeks", drawn under the grid and lines.
+  const half = n > 1 ? (x(1) - x(0)) / 2 : 0;
+  for (const b of bands) {
+    const xa = Math.max(L, x(b.from) - (b.from > 0 ? half : 0));
+    const xb = Math.min(width - R, x(b.to) + (b.to < n - 1 ? half : 0));
+    const c = t.band[b.tone === 'good' ? 1 : 0];
+    out.push(`<rect x="${r1(xa)}" y="${T}" width="${r1(Math.max(xb - xa, 2))}" height="${height - T - B}" fill="${c}" fill-opacity="${t.bandOpacity}"/>`);
+    out.push(`<text x="${r1(xa + 5)}" y="${T + 13}" font-size="11" fill="${t.muted}">${esc(b.label)}</text>`);
+  }
 
   // Grid and y ticks.
   for (let v = 0; v <= top + 1e-9; v += step) {

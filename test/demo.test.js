@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { collectDemoData, renderPage } from '../scripts/build-demo.js';
+import { collectDemoData, renderPage, demoFiles } from '../scripts/build-demo.js';
 
 test('demo page is built from real output and tells the intended story', () => {
   const data = collectDemoData();
@@ -22,6 +22,9 @@ test('demo page is built from real output and tells the intended story', () => {
   assert.ok(!/NaN|undefined|\[object Object\]/.test(html), 'no broken values on the page');
   assert.match(html, /Running prune again finds nothing left to flag/);
 
-  const committed = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.equal(committed, html, 'docs/index.html is stale: run `node scripts/build-demo.js`');
+  for (const [name, content] of Object.entries(demoFiles(data))) {
+    const committed = readFileSync(new URL(`../docs/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    assert.equal(committed, content, `docs/${name} is stale: run \`node scripts/build-demo.js\``);
+  }
+  assert.match(demoFiles(data)['hero-light.svg'], /agent-heavy weeks/);
 });
