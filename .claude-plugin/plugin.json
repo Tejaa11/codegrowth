@@ -32,5 +32,6 @@
       "title": "Session warnings",
       "description": "Show the codegrowth warning when a session passes the line limit. Turn off to keep only the skills."
     }
-  }
+  },
+  "icon": "./.claude-plugin/icon.png"
 }

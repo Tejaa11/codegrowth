@@ -85,7 +85,7 @@ export function merge(base, over) {
 function validate(c) {
   const problems = [];
   if (!Number.isInteger(c.points) || c.points < 2 || c.points > 52) problems.push('"points" must be an integer from 2 to 52');
-  if (!['auto', 'tag', 'week', 'month', 'commit'].includes(c.by)) problems.push('"by" must be one of auto, tag, week, month, commit');
+  if (!['auto', 'ago', 'day', 'tag', 'week', 'month', 'commit'].includes(c.by)) problems.push('"by" must be one of auto, ago, day, tag, week, month, commit');
   if (!Array.isArray(c.ignore)) problems.push('"ignore" must be an array of globs');
   for (const [k, v] of Object.entries(c.categories || {})) {
     if (!['source', 'tests', 'docs', 'config'].includes(k)) problems.push(`unknown category "${k}" (use source, tests, docs, config)`);

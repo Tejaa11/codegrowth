@@ -1,6 +1,6 @@
 ---
 description: Show how this repository's code size grew over git history (source, tests, docs, config, dependencies) and flag growth that outpaces its baseline. Use when the user asks about codebase growth, bloat, code size trends, whether AI coding is growing the repo too fast, or wants the codegrowth README block added or refreshed.
-argument-hint: "[readme] [--by tag|week|month|commit] [--points N] [--file README.md]"
+argument-hint: "[readme] [--by ago|day|tag|week|month|commit] [--points N] [--file README.md]"
 allowed-tools: Bash(node:*)
 ---
 
