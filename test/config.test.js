@@ -42,6 +42,8 @@ test('invalid config is reported clearly', () => {
     assert.throws(() => loadConfig(dir), /unknown alert "nope" in "alerts.disable"/);
     writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ alerts: { disable: ['deps-jump'] } }));
     assert.deepEqual(loadConfig(dir).alerts.disable, ['deps-jump']);
+    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { maxPct: 150 } }));
+    assert.throws(() => loadConfig(dir), /"session.maxPct" must be a number from 0 to 100/);
     writeFileSync(join(dir, '.codegrowth.json'), '{ nope');
     assert.throws(() => loadConfig(dir), /could not read/);
   } finally { rmSync(dir, { recursive: true, force: true }); }

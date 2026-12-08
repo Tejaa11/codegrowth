@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `session.maxPct`: warn when a session grows the code by more than a percentage of the codebase, so small and large repos get a fitting limit.
 - Turn the session hooks off without a committed file: the **Repos to skip** plugin option, or `CODEGROWTH_DISABLE=1`.
 - `alerts.disable` in `.codegrowth.json` turns off individual alerts by id.
 - `snapshot` prints a one-line sparkline of the total (for example `▁▃▅▆▇█`) before the summary.

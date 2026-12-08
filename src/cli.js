@@ -147,8 +147,6 @@ async function runHook(event, io) {
   if (trackingOff(root)) return 0;
   const config = loadConfig(root);
   if (config.session.enabled === false || sessionWarningsOff()) return 0;
-  const limit = sessionLimit(config);
-
   if (event === 'session-start') {
     startSession(root, config, sessionId, io.stateDir);
     return 0; // SessionStart stdout becomes model context, so print nothing
@@ -158,6 +156,7 @@ async function runHook(event, io) {
     if (event === 'stop') startSession(root, config, sessionId, io.stateDir); // plugin enabled mid-session
     return 0;
   }
+  const limit = sessionLimit(config, state);
   const m = measureSession(state, config);
   if (event === 'stop') {
     const level = Math.floor(m.net / limit);

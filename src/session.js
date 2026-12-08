@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { join, resolve, sep } from 'node:path';
 import { tmpdir, homedir } from 'node:os';
 import { classify, countLines, CATEGORIES } from './classify.js';
+import { lsTree, readBlobs } from './git.js';
 import { fmtNum, fmtSigned } from './format.js';
 
 function gitOut(args, cwd) {
@@ -74,8 +75,21 @@ export function startSession(root, config, sessionId, dir = stateDir()) {
     try { if (statSync(join(dir, f)).mtimeMs < weekAgo) rmSync(join(dir, f), { force: true }); } catch { /* ignore */ }
   }
   const state = { root, head, startedAt: new Date().toISOString(), files, warnedLevel: 0 };
+  // Only measure the whole codebase when a percentage limit asks for it.
+  if (config.session.maxPct > 0 && head) state.baseLines = linesAtHead(root, head, config);
   writeFileSync(statePath(dir, sessionId), JSON.stringify(state));
   return state;
+}
+
+// Lines in the counted files at `commit`, as snapshot counts them.
+function linesAtHead(root, commit, config) {
+  const shas = [];
+  for (const e of lsTree(root, commit)) {
+    if (classify(e.path, config) && e.size <= config.maxFileBytes) shas.push(e.sha);
+  }
+  const per = new Map();
+  readBlobs(root, [...new Set(shas)], (sha, buf) => per.set(sha, countLines(buf)));
+  return shas.reduce((sum, sha) => sum + (per.get(sha) || 0), 0);
 }
 
 export function loadSession(sessionId, dir = stateDir()) {
@@ -156,8 +170,13 @@ export function trackingOff(root) {
   });
 }
 
-export function sessionLimit(config) {
+// The line limit for a session: the plugin option or session.maxLines, or
+// session.maxPct of the codebase at session start when that is lower.
+export function sessionLimit(config, state = null) {
   const env = Number(process.env.CLAUDE_PLUGIN_OPTION_SESSION_MAX_LINES);
-  return Number.isFinite(env) && env > 0 ? env : config.session.maxLines;
+  const lines = Number.isFinite(env) && env > 0 ? env : config.session.maxLines;
+  const pct = config.session.maxPct;
+  if (!(pct > 0) || !state || !state.baseLines) return lines;
+  return Math.min(lines, Math.max(1, Math.round((state.baseLines * pct) / 100)));
 }
 
