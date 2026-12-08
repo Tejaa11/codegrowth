@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 export const CONFIG_FILE = '.codegrowth.json';
 
+export const ALERT_IDS = ['growth-spike', 'above-baseline', 'tests-outpace-source', 'concentrated-growth', 'deps-jump'];
+
 export const DEFAULT_CONFIG = Object.freeze({
   // How many points to sample from history, and how to space them:
   // "auto" (tags if there are enough, else weeks, months, or evenly spaced commits
@@ -39,6 +41,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     minPct: 5,
     // More than this many new dependencies in the latest interval.
     maxNewDeps: 5,
+    // Alert ids to turn off, e.g. ["tests-outpace-source"].
+    disable: [],
   },
   session: {
     // Set to false to turn the Claude Code session hook off for this repo.
@@ -92,7 +96,10 @@ function validate(c) {
     else if (!Array.isArray(v)) problems.push(`"categories.${k}" must be an array of globs`);
   }
   for (const [k, v] of Object.entries(c.alerts || {})) {
-    if (typeof v !== 'number' || v < 0) problems.push(`"alerts.${k}" must be a non-negative number`);
+    if (k === 'disable') {
+      if (!Array.isArray(v)) problems.push('"alerts.disable" must be an array of alert ids');
+      else for (const id of v) if (!ALERT_IDS.includes(id)) problems.push(`unknown alert "${id}" in "alerts.disable" (use ${ALERT_IDS.join(', ')})`);
+    } else if (typeof v !== 'number' || v < 0) problems.push(`"alerts.${k}" must be a non-negative number`);
   }
   if (problems.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${problems.join('\n  - ')}`);
 }

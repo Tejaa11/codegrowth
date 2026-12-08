@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `alerts.disable` in `.codegrowth.json` turns off individual alerts by id.
 - `snapshot` prints a one-line sparkline of the total (for example `▁▃▅▆▇█`) before the summary.
 - Plugin options `session_max_lines` and `session_warnings` (set them in `/plugin configure` or `/config`).
 - `prune-checker` agent that verifies prune candidates in its own context.

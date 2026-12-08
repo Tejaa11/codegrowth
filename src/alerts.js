@@ -113,7 +113,8 @@ export function computeAlerts(snap, t) {
     });
   }
 
-  return alerts;
+  const off = new Set(t.disable || []);
+  return alerts.filter((a) => !off.has(a.id));
 }
 
 export function formatAlerts(alerts) {
