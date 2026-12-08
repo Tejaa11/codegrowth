@@ -5,10 +5,10 @@
 // disk against that record (or against HEAD at start for files that were
 // clean), so pre-existing local edits are not blamed on the session.
 
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync, rmSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import { tmpdir, homedir } from 'node:os';
 import { classify, countLines, CATEGORIES } from './classify.js';
 import { fmtNum, fmtSigned } from './format.js';
 
@@ -131,6 +131,29 @@ export function sessionSummary(m, limit) {
 // The plugin's "Session warnings" option, when the user turned it off.
 export function sessionWarningsOff() {
   return String(process.env.CLAUDE_PLUGIN_OPTION_SESSION_WARNINGS).toLowerCase() === 'false';
+}
+
+// Folders listed in the plugin's "Repos to skip" option, as absolute paths.
+export function disabledRepos() {
+  const raw = process.env.CLAUDE_PLUGIN_OPTION_DISABLED_REPOS || '';
+  return raw.split(/[,\n]/).map((s) => s.trim()).filter(Boolean).map((p) => {
+    if (p === '~' || p.startsWith('~/') || p.startsWith('~\\')) p = join(homedir(), p.slice(1));
+    return resolve(p.replace(/[\\/]\*+$/, ''));
+  });
+}
+
+// True when the session hooks should stay silent for this repo without a
+// committed .codegrowth.json: CODEGROWTH_DISABLE=1, or the repo is inside a
+// folder listed in the "Repos to skip" plugin option.
+export function trackingOff(root) {
+  if (/^(1|true|yes|on)$/i.test(process.env.CODEGROWTH_DISABLE || '')) return true;
+  const real = (p) => { try { return realpathSync.native(p); } catch { return p; } };
+  const norm = (p) => { const x = real(resolve(p)); return process.platform === 'win32' ? x.toLowerCase() : x; };
+  const r = norm(root);
+  return disabledRepos().some((d) => {
+    const dir = norm(d);
+    return r === dir || r.startsWith(dir.endsWith(sep) ? dir : dir + sep);
+  });
 }
 
 export function sessionLimit(config) {

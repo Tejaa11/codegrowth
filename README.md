@@ -92,7 +92,7 @@ This repo's own block is at the [bottom of this page](#this-repo).
 | `/codegrowth:prune` | A prioritized list of what could be cut. Suggest-only. |
 | `prune-checker` agent | Checks each prune candidate against the rest of the repo and marks it remove, keep or unsure. The prune skill hands it long lists so the searching stays out of your conversation. |
 | Session hooks | `SessionStart` records a baseline, `Stop` warns once you pass the limit, `SessionEnd` sums up. They only read files and git, print nothing at startup, and never block a session. |
-| Options | **Session line limit** and **Session warnings**. Set them with `/plugin configure codegrowth@codegrowth` or in `/config`. A repo can also set a limit in `.codegrowth.json`; the plugin option wins. |
+| Options | **Session line limit**, **Session warnings** and **Repos to skip** (folders where the hooks stay quiet). Set them with `/plugin configure codegrowth@codegrowth` or in `/config`. A repo can also set a limit in `.codegrowth.json`; the plugin option wins. `CODEGROWTH_DISABLE=1` in the environment turns the hooks off everywhere. |
 
 The plugin makes no network calls and sends nothing anywhere.
 
@@ -209,15 +209,15 @@ codegrowth measuring itself, refreshed by its own GitHub Action:
 MIT
 
 <!-- codegrowth:start -->
-**Code size:** 4.9k lines (+627% since 6 h 6 min ago) · source 2.7k · tests 1.2k
+**Code size:** 4.9k lines (+630% since 6 h 8 min ago) · source 2.7k · tests 1.2k
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time by category" src=".codegrowth/growth-light.svg" width="720"></picture>
 
 | When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 5 hours ago | 1.9k | 950 | 351 | 3.6k (+7.3%) |
-| 3 h 34 min ago | 2.5k | 1.1k | 463 | 4.5k (+25%) |
-| 3 h 33 min ago | 2.6k | 1.1k | 475 | 4.7k (+4.4%) |
-| 23 min ago | 2.7k | 1.1k | 525 | 4.8k (+3.1%) |
-| now | 2.7k | 1.2k | 528 | 4.9k (+1.2%) |
+| 4 h 55 min ago | 2.4k | 977 | 353 | 4.2k (+22%) |
+| 3 h 36 min ago | 2.5k | 1.1k | 463 | 4.5k (+8.3%) |
+| 3 h 33 min ago | 2.7k | 1.1k | 481 | 4.7k (+5.4%) |
+| 25 min ago | 2.7k | 1.1k | 527 | 4.9k (+2.8%) |
+| now | 2.7k | 1.2k | 529 | 4.9k (+1%) |
 <!-- codegrowth:end -->
