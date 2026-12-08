@@ -66,6 +66,10 @@ export function tagsOnHead(cwd) {
   for (const t of tags) t.time = times.get(t.commit) ?? 0;
   const semver = tags.filter((t) => parseSemver(t.name));
   if (semver.length >= tags.length * 0.8) {
+    // Prereleases (v6.0.0-alpha.3) crowd out real releases; drop them when
+    // there are enough stable ones. HEAD still shows the newest code.
+    const stable = semver.filter((t) => parseSemver(t.name)[3] === null);
+    if (stable.length >= 4) return stable.sort((a, b) => compareSemver(parseSemver(a.name), parseSemver(b.name)) || a.time - b.time);
     return semver.sort((a, b) => compareSemver(parseSemver(a.name), parseSemver(b.name)) || a.time - b.time);
   }
   return tags.sort((a, b) => a.time - b.time || a.name.localeCompare(b.name));
