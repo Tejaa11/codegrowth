@@ -51,6 +51,19 @@ test('auto: evenly spaced commits for a repo made in one day', () => {
   } finally { young.cleanup(); }
 });
 
+test('commit: close commits get finer labels instead of a SHA', () => {
+  const r = new FixtureRepo();
+  try {
+    const now = T0 + 6 * 3600;
+    r.commit(T0, { 'a.js': lines(1) });
+    r.commit(T0 + 3600 + 600, { 'a.js': lines(2) }); // 4 h 50 min before now
+    r.commit(T0 + 3600 + 1500, { 'a.js': lines(3) }); // 4 h 35 min before now
+    r.commit(now, { 'a.js': lines(4) });
+    const { points } = selectPoints(r.dir, { by: 'commit', points: 4, now });
+    assert.deepEqual(points.map((p) => p.label), ['6 hours ago', '4 h 50 min ago', '4 h 35 min ago', 'now']);
+  } finally { r.cleanup(); }
+});
+
 test('day: the last commit of each day that has commits', () => {
   const r = new FixtureRepo();
   try {
