@@ -30,3 +30,15 @@ jobs:
         run: |
           node cli/codegrowth.js snapshot
           node cli/codegrowth.js check
+
+  plugin:
+    name: validate plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @anthropic-ai/claude-code
+      # Checks the manifest, marketplace, skills, agent and hooks. No API calls.
+      - run: claude plugin validate . --strict

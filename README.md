@@ -79,7 +79,21 @@ On older Claude Code versions, run `/plugin marketplace add nolawi/codegrowth`, 
 Then ask Claude about your codebase's growth, or run:
 
 - `/codegrowth:snapshot` to see size over time and alerts (add `readme` to write the README block)
-- `/codegrowth:prune` to get a prioritized list of what could be cut
+- `/codegrowth:prune` to get a prioritized list of what could be cut. With many candidates it hands them to the `codegrowth:prune-checker` agent, which searches the repo for each one in its own context and marks it remove, keep or unsure.
+
+The session warning is on by default at 500 lines. To change the limit or turn the warning off for all your projects, run `/plugin configure codegrowth@codegrowth` (or use `/config`). A repo can set its own limit in `.codegrowth.json`; the plugin option wins when both are set.
+
+### What's in the plugin
+
+| Part | What it does |
+|:--|:--|
+| `/codegrowth:snapshot` skill | Size over time, alerts, and the README block |
+| `/codegrowth:prune` skill | What could be cut, suggest-only |
+| `prune-checker` agent | Read-only check of each prune candidate |
+| Session hooks | `SessionStart` records a baseline, `Stop` warns past the limit, `SessionEnd` sums up. They read files and git only, print nothing at start, and never block a session |
+| Options | `session_max_lines`, `session_warnings` |
+
+It makes no network calls and sends nothing anywhere.
 
 ## CLI
 

@@ -90,12 +90,34 @@ test('session.enabled false turns the hook off; non-git dirs and bad input are i
   } finally { done(); }
 });
 
+test('the plugin options set the limit and can turn warnings off', async () => {
+  const { r, state, done } = setup({ session: { maxLines: 10000 } });
+  const saved = { ...process.env };
+  try {
+    process.env.CLAUDE_PLUGIN_OPTION_SESSION_MAX_LINES = '100';
+    await hook('session-start', r, state);
+    r.write({ 'src/x.ts': lines(150) });
+    assert.match((await hook('stop', r, state)).json.systemMessage, /over the 100-line limit/);
+
+    process.env.CLAUDE_PLUGIN_OPTION_SESSION_WARNINGS = 'false';
+    r.write({ 'src/y.ts': lines(500) });
+    assert.equal((await hook('stop', r, state)).stdout, '');
+  } finally {
+    for (const k of ['CLAUDE_PLUGIN_OPTION_SESSION_MAX_LINES', 'CLAUDE_PLUGIN_OPTION_SESSION_WARNINGS']) {
+      if (k in saved) process.env[k] = saved[k]; else delete process.env[k];
+    }
+    done();
+  }
+});
+
 test('plugin manifest, marketplace and hooks are well-formed', () => {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
   const plugin = read('.claude-plugin/plugin.json');
   const pkg = read('package.json');
   assert.equal(plugin.name, 'codegrowth');
   assert.equal(plugin.version, pkg.version, 'plugin and npm versions match');
+  // Hooks read options as CLAUDE_PLUGIN_OPTION_<KEY>; keep the names in sync with src/session.js.
+  assert.deepEqual(Object.keys(plugin.userConfig).sort(), ['session_max_lines', 'session_warnings']);
   const market = read('.claude-plugin/marketplace.json');
   assert.equal(market.plugins[0].source, './');
   const hooks = read('hooks/hooks.json').hooks;

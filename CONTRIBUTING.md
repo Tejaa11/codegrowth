@@ -27,9 +27,11 @@ node cli/codegrowth.js snapshot           # run the CLI on this repo
 To try the plugin in Claude Code from your checkout:
 
 ```sh
-claude --plugin-dir .
-claude plugin validate .
+claude --plugin-dir .            # load this checkout for one session; /reload-plugins after edits
+claude plugin validate . --strict   # what CI runs
 ```
+
+`evals/` holds a few `claude plugin eval` cases that check Claude picks the right skill. They call the model with your own credentials, so CI doesn't run them; run `claude plugin eval . --runs 3` before changing a skill's description.
 
 Tests build throwaway git repos with dated commits (`test/fixture.js`), so you can script any history you need. Please add a test with every fix or feature.
 

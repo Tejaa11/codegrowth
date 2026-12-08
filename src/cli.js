@@ -1,5 +1,5 @@
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { startSession, loadSession, saveSession, endSession, measureSession, sessionSummary, sessionLimit } from './session.js';
+import { startSession, loadSession, saveSession, endSession, measureSession, sessionSummary, sessionLimit, sessionWarningsOff } from './session.js';
 import { isGitRepo } from './git.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,7 +144,7 @@ async function runHook(event, io) {
   if (!isGitRepo(cwd)) return 0;
   const root = repoRoot(cwd);
   const config = loadConfig(root);
-  if (config.session.enabled === false) return 0;
+  if (config.session.enabled === false || sessionWarningsOff()) return 0;
   const limit = sessionLimit(config);
 
   if (event === 'session-start') {
