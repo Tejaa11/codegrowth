@@ -17,7 +17,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node scripts/build-demo.js"
   },
   "keywords": [
     "claude-code",
