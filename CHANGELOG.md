@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Release tests cover mismatched manifest versions and missing changelog sections (#40).
+
 - `session.maxPct`: warn when a session grows the code by more than a percentage of the codebase, so small and large repos get a fitting limit.
 - On an interactive terminal, the CLI shows a short "measuring 8 points..." line while it works, then erases it.
 - Turn the session hooks off without a committed file: the **Repos to skip** plugin option, or `CODEGROWTH_DISABLE=1`.
