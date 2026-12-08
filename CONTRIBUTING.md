@@ -1,6 +1,12 @@
 # Contributing to codegrowth
 
-Thanks for helping. Bug reports, false positives from `prune`, and repos where the numbers look wrong are all very welcome.
+Thanks for taking a look. codegrowth is small on purpose, so most changes are a few lines plus a test, and you don't need to know the whole codebase to help.
+
+Good places to start:
+
+- Issues labelled [good first issue](https://github.com/nolawi/codegrowth/labels/good%20first%20issue). Each one says which file to change and how to test it.
+- A `prune` suggestion that was wrong on your repo. These are the most useful reports we get.
+- A repo where the numbers look off. Tell us what you expected.
 
 ## Reporting a problem
 
@@ -33,6 +39,23 @@ claude plugin validate . --strict   # what CI runs
 
 `evals/` holds a few `claude plugin eval` cases that check Claude picks the right skill. They call the model with your own credentials, so CI doesn't run them; run `claude plugin eval . --runs 3` before changing a skill's description.
 
+### Where things live
+
+| Path | What it does |
+| --- | --- |
+| `cli/codegrowth.js` | Entry point; hands off to `src/cli.js` |
+| `src/snapshot.js` | Picks history points (`--by`) and measures each one |
+| `src/classify.js`, `src/glob.js` | Sorts files into source, tests, docs and config |
+| `src/deps.js` | Counts dependencies in package.json, go.mod, Cargo.toml and friends |
+| `src/alerts.js` | Growth alerts (spikes, faster than usual, tests falling behind) |
+| `src/prune.js` | Suggestions for what could be cut |
+| `src/readme.js`, `src/sparkline.js` | The README block and its SVG chart |
+| `src/session.js` | What the Claude Code hooks track per session |
+| `src/diff.js` | Growth between two commits, used by the GitHub Action |
+| `skills/`, `agents/`, `hooks/` | The Claude Code plugin |
+| `action.yml` | The GitHub Action |
+| `scripts/` | Demo page, demo repo and release notes builders |
+
 Tests build throwaway git repos with dated commits (`test/fixture.js`), so you can script any history you need. Please add a test with every fix or feature.
 
 ## Guidelines
@@ -40,7 +63,7 @@ Tests build throwaway git repos with dated commits (`test/fixture.js`), so you c
 - Keep the CLI dependency-free and fast. It should finish in about a second on a medium-sized repo.
 - `prune` suggests only. Never add anything that deletes or edits a user's files without an explicit command.
 - Hooks must never block or break a Claude Code session. Swallow errors and exit 0.
-- Keep pull requests small and focused, and add a line to `CHANGELOG.md` under Unreleased.
+- Keep pull requests small and focused. One fix or feature per PR is easiest to review. Add a line to `CHANGELOG.md` under Unreleased.
 - Make sure CI passes on macOS, Linux and Windows. Watch out for paths (`/` vs `\`) and line endings.
 
 By contributing, you agree that your contributions are licensed under the MIT License.

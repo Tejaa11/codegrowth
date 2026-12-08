@@ -2,6 +2,18 @@ name: Prune false positive
 description: prune flagged a file, block or dependency that is actually used
 labels: [false-positive, prune]
 body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Which check flagged it?
+      options:
+        - Unreferenced file
+        - Unused dependency
+        - Duplicate file
+        - Duplicated block
+        - Other
+    validations:
+      required: true
   - type: input
     id: item
     attributes:
@@ -20,3 +32,4 @@ body:
     id: repo
     attributes:
       label: Public repo (optional)
+      description: A link lets us add it to the trial repos we test against.
