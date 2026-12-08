@@ -49,6 +49,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     enabled: true,
     // Warn at the end of a Claude Code session that added more than this many lines.
     maxLines: 500,
+    // Also warn past this % of the codebase, when that is lower (0 = off).
+    maxPct: 0,
   },
 });
 
@@ -101,6 +103,7 @@ function validate(c) {
       else for (const id of v) if (!ALERT_IDS.includes(id)) problems.push(`unknown alert "${id}" in "alerts.disable" (use ${ALERT_IDS.join(', ')})`);
     } else if (typeof v !== 'number' || v < 0) problems.push(`"alerts.${k}" must be a non-negative number`);
   }
+  if (c.session && (typeof c.session.maxPct !== 'number' || c.session.maxPct < 0 || c.session.maxPct > 100)) problems.push('"session.maxPct" must be a number from 0 to 100');
   if (problems.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${problems.join('\n  - ')}`);
 }
 

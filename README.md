@@ -143,11 +143,11 @@ Put a `.codegrowth.json` in the repo root. Every key is optional:
     "minPct": 5,
     "maxNewDeps": 5
   },
-  "session": { "enabled": true, "maxLines": 500 }
+  "session": { "enabled": true, "maxLines": 500, "maxPct": 0 }
 }
 ```
 
-`readme.sparkline` turns the chart on or off. To turn off one alert, list its id in `alerts.disable`, for example `"disable": ["tests-outpace-source"]`. The ids are `growth-spike`, `above-baseline`, `tests-outpace-source`, `concentrated-growth` and `deps-jump`, and `check --json` prints them.
+`readme.sparkline` turns the chart on or off. `session.maxPct` also warns when a session grows the code by more than that percentage of the codebase, if that is lower than `maxLines`. For example, 2 means 2%. It is off at 0. To turn off one alert, list its id in `alerts.disable`, for example `"disable": ["tests-outpace-source"]`. The ids are `growth-spike`, `above-baseline`, `tests-outpace-source`, `concentrated-growth` and `deps-jump`, and `check --json` prints them.
 
 ## GitHub Action
 

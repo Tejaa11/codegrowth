@@ -131,6 +131,23 @@ test('CODEGROWTH_DISABLE and the repos-to-skip option silence the hooks', async 
   }
 });
 
+test('session.maxPct lowers the limit to a share of the codebase', async () => {
+  const { r, state, done } = setup({ session: { maxLines: 10000, maxPct: 10 } });
+  try {
+    await hook('session-start', r, state); // codebase is about 60 lines, so the limit is about 6
+    r.write({ 'src/x.ts': lines(20) });
+    const msg = (await hook('stop', r, state)).json.systemMessage;
+    const limit = Number(msg.match(/over the (\d+)-line limit/)[1]);
+    assert.ok(limit >= 5 && limit <= 7, `limit ${limit}`);
+  } finally { done(); }
+  const quiet = setup({ session: { maxLines: 10000 } });
+  try {
+    await hook('session-start', quiet.r, quiet.state);
+    quiet.r.write({ 'src/x.ts': lines(20) });
+    assert.equal((await hook('stop', quiet.r, quiet.state)).stdout, '');
+  } finally { quiet.done(); }
+});
+
 test('plugin manifest, marketplace and hooks are well-formed', () => {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
   const plugin = read('.claude-plugin/plugin.json');
