@@ -38,6 +38,10 @@ test('invalid config is reported clearly', () => {
   try {
     writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ by: 'year', categories: { vendor: [] } }));
     assert.throws(() => loadConfig(dir), /"by" must be one of[\s\S]*unknown category "vendor"/);
+    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ alerts: { disable: ['nope'] } }));
+    assert.throws(() => loadConfig(dir), /unknown alert "nope" in "alerts.disable"/);
+    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ alerts: { disable: ['deps-jump'] } }));
+    assert.deepEqual(loadConfig(dir).alerts.disable, ['deps-jump']);
     writeFileSync(join(dir, '.codegrowth.json'), '{ nope');
     assert.throws(() => loadConfig(dir), /could not read/);
   } finally { rmSync(dir, { recursive: true, force: true }); }

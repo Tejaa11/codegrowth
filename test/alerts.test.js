@@ -30,6 +30,13 @@ test('a spike above the limit and above the baseline', () => {
   assert.match(a.find((x) => x.id === 'concentrated-growth').message, /^src\/ accounts for 97% of new lines since w3/);
 });
 
+test('alerts.disable turns off alerts by id', () => {
+  const points = [0, 1, 2, 3].map((i) => pt(`w${i}`, { source: 10000 + i * 200, tests: 3000 + i * 60 }));
+  points.push(pt('w4', { source: 14000, tests: 3300 }));
+  const a = computeAlerts({ points }, { ...T, disable: ['growth-spike', 'concentrated-growth'] });
+  assert.deepEqual(ids(a), ['above-baseline']);
+});
+
 test('tests outpacing source', () => {
   const points = [pt('a', { source: 5000, tests: 2000 }), pt('b', { source: 5100, tests: 2600 }), pt('c', { source: 5200, tests: 3200 })];
   const a = computeAlerts({ points }, { ...T, maxGrowthPct: 100 });

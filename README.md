@@ -147,7 +147,7 @@ Put a `.codegrowth.json` in the repo root. Every key is optional:
 }
 ```
 
-`readme.sparkline` turns the chart on or off.
+`readme.sparkline` turns the chart on or off. To turn off one alert, list its id in `alerts.disable`, for example `"disable": ["tests-outpace-source"]`. The ids are `growth-spike`, `above-baseline`, `tests-outpace-source`, `concentrated-growth` and `deps-jump`, and `check --json` prints them.
 
 ## GitHub Action
 
