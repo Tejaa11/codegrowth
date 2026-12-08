@@ -92,7 +92,7 @@ This repo's own block is at the [bottom of this page](#this-repo).
 | `/codegrowth:prune` | A prioritized list of what could be cut. Suggest-only. |
 | `prune-checker` agent | Checks each prune candidate against the rest of the repo and marks it remove, keep or unsure. The prune skill hands it long lists so the searching stays out of your conversation. |
 | Session hooks | `SessionStart` records a baseline, `Stop` warns once you pass the limit, `SessionEnd` sums up. They only read files and git, print nothing at startup, and never block a session. |
-| Options | **Session line limit** and **Session warnings**. Set them with `/plugin configure codegrowth@codegrowth` or in `/config`. A repo can also set a limit in `.codegrowth.json`; the plugin option wins. |
+| Options | **Session line limit**, **Session warnings** and **Repos to skip** (folders where the hooks stay quiet). Set them with `/plugin configure codegrowth@codegrowth` or in `/config`. A repo can also set a limit in `.codegrowth.json`; the plugin option wins. `CODEGROWTH_DISABLE=1` in the environment turns the hooks off everywhere. |
 
 The plugin makes no network calls and sends nothing anywhere.
 

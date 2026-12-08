@@ -31,6 +31,11 @@
       "type": "boolean",
       "title": "Session warnings",
       "description": "Show the codegrowth warning when a session passes the line limit. Turn off to keep only the skills."
+    },
+    "disabled_repos": {
+      "type": "string",
+      "title": "Repos to skip",
+      "description": "Folders where the session hooks stay quiet, separated by commas, for example ~/scratch, ~/work/monorepo. Repos inside a listed folder are skipped too."
     }
   },
   "icon": "./.claude-plugin/icon.png"
