@@ -173,3 +173,24 @@ test('prereleases are kept when there are few stable releases', () => {
     assert.deepEqual(points.map((p) => p.label), ['v1.0.0', 'v2.0.0-alpha.1', 'v2.0.0-alpha.2', 'v2.0.0']);
   } finally { r.cleanup(); }
 });
+
+test('a status line on interactive terminals only, erased when done', async () => {
+  const { main } = await import('../src/cli.js');
+  const r = new FixtureRepo();
+  try {
+    r.commit(T0, { 'a.js': lines(1) });
+    r.commit(T0 + DAY, { 'a.js': lines(2) });
+    const go = async (args, isTTY) => {
+      let err = '';
+      let out = '';
+      const io = { cwd: r.dir, stdout: { write: (s) => { out += s; } }, stderr: { isTTY, write: (s) => { err += s; } } };
+      assert.equal(await main(args, io), 0);
+      return { err, out };
+    };
+    const tty = await go(['snapshot'], true);
+    assert.match(tty.err, /^measuring \d+ points? \(by \w+\)\.\.\.\r\x1b\[K$/);
+    assert.doesNotMatch(tty.out, /measuring/);
+    assert.equal((await go(['snapshot', '--json'], true)).err, '');
+    assert.equal((await go(['snapshot'], false)).err, '');
+  } finally { r.cleanup(); }
+});
