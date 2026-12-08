@@ -209,15 +209,15 @@ codegrowth measuring itself, refreshed by its own GitHub Action:
 MIT
 
 <!-- codegrowth:start -->
-**Code size:** 4.9k lines (+623% since 6 hours ago) · source 2.7k · tests 1.1k
+**Code size:** 4.9k lines (+627% since 6 h 6 min ago) · source 2.7k · tests 1.2k
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time by category" src=".codegrowth/growth-light.svg" width="720"></picture>
 
 | When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
-| 4 h 42 min ago | 1.9k | 950 | 351 | 3.6k (+7.3%) |
-| 4 h 38 min ago | 2.5k | 1k | 453 | 4.4k (+24%) |
-| 3 h 23 min ago | 2.6k | 1.1k | 471 | 4.6k (+4%) |
-| 3 h 13 min ago | 2.7k | 1.1k | 525 | 4.8k (+4.7%) |
-| now | 2.7k | 1.1k | 527 | 4.9k (+0.9%) |
+| 5 hours ago | 1.9k | 950 | 351 | 3.6k (+7.3%) |
+| 3 h 34 min ago | 2.5k | 1.1k | 463 | 4.5k (+25%) |
+| 3 h 33 min ago | 2.6k | 1.1k | 475 | 4.7k (+4.4%) |
+| 23 min ago | 2.7k | 1.1k | 525 | 4.8k (+3.1%) |
+| now | 2.7k | 1.2k | 528 | 4.9k (+1.2%) |
 <!-- codegrowth:end -->
