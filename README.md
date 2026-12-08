@@ -8,6 +8,8 @@
 
 **See how fast your codebase is growing, and get suggestions for what to prune.**
 
+<img src="docs/demo.gif" alt="codegrowth snapshot, check and prune on a repo after two agent-heavy weeks: alerts for a 60% jump, duplicate files, copy-pasted blocks and six unused dependencies" width="760">
+
 ## Why
 
 Coding agents make it easy to add code. They also make it easy to miss how fast it piles up. Each session adds another helper that almost duplicates one you have, a test file that re-tests the same path, a dependency for something the standard library already does, and files that nothing imports anymore. Every change looks fine in review, but a few weeks later the repo is twice the size and nobody decided that.
