@@ -192,17 +192,17 @@ jobs:
 ## This repo
 
 <!-- codegrowth:start -->
-**Code size:** 4.5k lines (+570% since 3 hours ago) · source 2.6k · tests 1.1k
+**Code size:** 4.7k lines (+597% since 3 hours ago) · source 2.6k · tests 1.1k
 
 <picture><source media="(prefers-color-scheme: dark)" srcset=".codegrowth/growth-dark.svg"><img alt="Code size over time by category" src=".codegrowth/growth-light.svg" width="720"></picture>
 
 | When | Source | Tests | Docs | Total |
 |:--|--:|--:|--:|--:|
 | 2 hours ago 226c52d | 1.9k | 950 | 199 | 3.3k (+74%) |
-| 2 hours ago ddb7075 | 1.9k | 950 | 253 | 3.4k (+1.6%) |
-| 1 hour ago be13bfd | 1.9k | 950 | 351 | 3.6k (+5.6%) |
-| 1 hour ago 0277af6 | 2.5k | 1k | 362 | 4.3k (+20%) |
-| now | 2.6k | 1.1k | 457 | 4.5k (+5.3%) |
+| 2 hours ago 098acc7 | 1.9k | 950 | 351 | 3.6k (+7.1%) |
+| 1 hour ago 2dc31a0 | 2.4k | 977 | 353 | 4.2k (+16%) |
+| 1 hour ago 186eced | 2.5k | 1k | 453 | 4.4k (+6.8%) |
+| now | 2.6k | 1.1k | 475 | 4.7k (+5.9%) |
 <!-- codegrowth:end -->
 
 ## Contributing
