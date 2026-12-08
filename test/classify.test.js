@@ -52,7 +52,7 @@ test('countLines', () => {
 test('countDeps across ecosystems', () => {
   assert.equal(countDeps('package.json', JSON.stringify({ dependencies: { a: '1' }, devDependencies: { b: '1', c: '1' } })), 3);
   assert.equal(countDeps('requirements.txt', '# c\nflask==3\n-r base.txt\nrequests\n'), 2);
-  assert.equal(countDeps('go.mod', 'module x\n\nrequire (\n\ta v1\n\tb v2 // indirect\n)\nrequire c v3\n'), 3);
+  assert.equal(countDeps('go.mod', 'module x\n\nrequire (\n\ta v1\n\tb v2 // indirect\n)\nrequire c v3\n'), 2, 'indirect (transitive) requires are not counted');
   assert.equal(countDeps('Cargo.toml', '[package]\nname="x"\n[dependencies]\nserde = "1"\ntokio = { version = "1" }\n[dev-dependencies]\nproptest = "1"\n'), 3);
   assert.equal(countDeps('pyproject.toml', '[project]\nname = "x"\ndependencies = [\n  "httpx>=0.27",\n  "rich",\n]\n[project.optional-dependencies]\ndev = ["pytest"]\n'), 3);
   assert.equal(countDeps('pyproject.toml', '[tool.poetry.dependencies]\npython = "^3.11"\nflask = "^3"\n'), 1);

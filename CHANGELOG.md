@@ -14,6 +14,16 @@ All notable changes to this project are documented here. The format follows [Kee
 - `prune-checker` agent that verifies prune candidates in its own context.
 - `claude plugin eval` cases for skill triggering, and `claude plugin validate --strict` in CI.
 
+### Fixed
+
+From trial runs on flask, commander.js, glow and fastify:
+
+- Release points skip prereleases (`v6.0.0-alpha.3`) when there are at least 4 stable releases.
+- `go.mod` dependency counts leave out `// indirect` (transitive) requires.
+- Prune no longer flags `examples/`, `benchmarks/`, `tools/`, `.prettierrc.js`-style config files or `*.test-d.ts` type tests as unreferenced.
+- Prune double-checks unused npm dependencies with `git grep`, so imports from build scripts and generated files count, and treats ESLint/Prettier/Stylelint plugins and configs as tooling.
+- Duplicate-file detection ignores dotfiles such as copied `.gitignore`s.
+
 ## [0.1.0] - Unreleased
 
 First release.
