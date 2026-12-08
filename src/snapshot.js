@@ -40,6 +40,19 @@ function relTime(secs) {
   return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 
+// A finer label, used only when relTime gives two points the same label.
+function relTimeFine(secs) {
+  if (secs < 3600) return relTime(secs);
+  if (secs < DAY) {
+    const m = Math.round(secs / 60);
+    const h = Math.floor(m / 60);
+    return m % 60 ? `${h} h ${m % 60} min ago` : `${h} h ago`;
+  }
+  const h = Math.round(secs / 3600);
+  const d = Math.floor(h / 24);
+  return h % 24 ? `${d} d ${h % 24} h ago` : `${d} d ago`;
+}
+
 function agoPoints(log, n, now) {
   const oldest = log[log.length - 1];
   const rank = (p) => AGO_PRIORITY.indexOf(p.label);
@@ -125,6 +138,9 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8, now = Math.floor
     const k = Math.min(n, chrono.length);
     for (let i = 0; i < k; i++) idx.add(k === 1 ? chrono.length - 1 : Math.round((i * (chrono.length - 1)) / (k - 1)));
     points = [...idx].sort((a, b) => a - b).map((i) => ({ label: relTime(now - chrono[i].time), commit: chrono[i].commit, time: chrono[i].time }));
+    const seen = new Map();
+    for (const p of points) seen.set(p.label, (seen.get(p.label) || 0) + 1);
+    for (const p of points) if (seen.get(p.label) > 1) p.label = relTimeFine(now - p.time);
     points[points.length - 1].label = 'now';
   } else {
     const boundaries = [head.time];
@@ -151,7 +167,7 @@ export function selectPoints(cwd, { by = 'auto', points: n = 8, now = Math.floor
     }
     points.reverse();
   }
-  // Make labels unique when several points fall on the same day.
+  // Last resort: make labels unique with the commit's short SHA.
   const counts = new Map();
   for (const p of points) counts.set(p.label, (counts.get(p.label) || 0) + 1);
   for (const p of points) if (counts.get(p.label) > 1) p.label = `${p.label} ${p.commit.slice(0, 7)}`;

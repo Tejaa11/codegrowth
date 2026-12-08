@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Commit-mode labels no longer end in a commit SHA. Commits close together get finer labels like "4 h 50 min ago".
+
 From trial runs on flask, commander.js, glow and fastify:
 
 - Release points skip prereleases (`v6.0.0-alpha.3`) when there are at least 4 stable releases.
