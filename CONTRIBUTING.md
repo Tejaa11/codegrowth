@@ -44,3 +44,11 @@ Tests build throwaway git repos with dated commits (`test/fixture.js`), so you c
 - Make sure CI passes on macOS, Linux and Windows. Watch out for paths (`/` vs `\`) and line endings.
 
 By contributing, you agree that your contributions are licensed under the MIT License.
+
+## Releasing
+
+1. Move the `## [Unreleased]` entries into a new `## [x.y.z] - YYYY-MM-DD` section in `CHANGELOG.md`.
+2. Set the same version in `package.json` and `.claude-plugin/plugin.json`, and merge that to `main`.
+3. Tag and push: `git tag vx.y.z && git push origin vx.y.z`.
+
+The Release workflow runs the tests, checks that the tag matches both manifests and has a changelog section, and publishes a GitHub release with that section as the notes. Users on the marketplace get the new version once `plugin.json` changes.
