@@ -28,6 +28,8 @@ codegrowth makes that growth visible and gives you a short list of things to cut
 
 It is a Claude Code plugin and a plain Node CLI (Node 20+, no dependencies), so it also runs in CI.
 
+**[See the live demo →](https://nolawi.github.io/codegrowth/)** It runs codegrowth on a small repo through steady growth, two agent-heavy weeks and a cleanup, and shows the real alerts and prune suggestions.
+
 ## Example output
 
 On [expressjs/express](https://github.com/expressjs/express) (216 files, 8 releases, about 0.2 s):
